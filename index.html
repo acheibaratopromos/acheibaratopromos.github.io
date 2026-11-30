@@ -35,6 +35,9 @@
   button, input, select { font: inherit; color: inherit; }
   button { cursor: pointer; }
   :focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 55%, transparent); outline-offset: 2px; border-radius: 10px; }
+  .skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--ink); color: var(--surface); padding: 10px 14px; border-radius: 10px; font-weight: 700; text-decoration: none; }
+  .skip:focus { top: 12px; }
+  .ic { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.14em; }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
   @media (max-width: 560px) { .wrap { padding: 0 16px; } }
 
@@ -49,8 +52,18 @@
   .search input:focus { outline: none; border-color: var(--brand); background: var(--surface); }
   .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--dim); }
   .join { display: flex; gap: 8px; flex: none; }
+  /* Phones: the bar is too narrow for the search, so a big one sits under the title. */
+  .hero-search { display: none; position: relative; margin: 0 0 16px; }
+  .hero-search input { width: 100%; height: 52px; padding: 0 16px 0 46px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); font-size: 16px; box-shadow: var(--shadow); }
+  .hero-search input:focus { outline: none; border-color: var(--brand); }
+  .hero-search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--dim); }
+  @media (max-width: 760px) { .hero-search { display: block; } .top:not(.ss) .search { display: none; } .top:not(.ss) .wrap { justify-content: space-between; } }
+  .storeNav { display: flex; flex-wrap: wrap; gap: 4px 14px; width: 100%; }
+  .storeNav a { color: var(--ink2); text-decoration: none; padding: 6px 0; }
+  .storeNav a:hover { color: var(--brand-ink); text-decoration: underline; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 11px; font-weight: 700; font-size: 14px; text-decoration: none; border: 0; white-space: nowrap; transition: transform .12s, filter .12s; }
   .btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  .btn:active, .go:active, .chip:active, .share:active, .mq-item:active, .arrows button:active, .code button:active { transform: scale(.96); }
   .btn.wa { background: var(--wa); color: #fff; } .btn.tg { background: var(--tg); color: #fff; }
   .btn.ghost { background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
   .btn svg { width: 17px; height: 17px; }
@@ -62,6 +75,10 @@
   .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink2); background: var(--surface); border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; }
   .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); animation: pulse 2s infinite; }
   @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(15,157,88,.55); } 70% { box-shadow: 0 0 0 8px rgba(15,157,88,0); } 100% { box-shadow: 0 0 0 0 rgba(15,157,88,0); } }
+  .hero .wrap > div > *, .spot { animation: rise .6s cubic-bezier(.2,.7,.2,1) both; }
+  .hero .wrap > div > :nth-child(2) { animation-delay: .06s; } .hero .wrap > div > :nth-child(3) { animation-delay: .12s; }
+  .hero .wrap > div > :nth-child(4) { animation-delay: .18s; } .hero .wrap > div > :nth-child(5) { animation-delay: .24s; } .spot { animation-delay: .2s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
   .hero h1 { font: 800 clamp(32px, 5.2vw, 54px)/1.04 var(--head); letter-spacing: -1.4px; margin: 16px 0 14px; }
   .hero h1 em { font-style: normal; background: linear-gradient(100deg, #ffae00, var(--brand) 45%, var(--hot)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .hero p.lead { font-size: 17px; color: var(--ink2); max-width: 520px; margin: 0 0 22px; }
@@ -73,7 +90,7 @@
   .stats span { font-size: 13px; color: var(--dim); }
   .spot { position: relative; }
   .spot::before { content: ""; position: absolute; inset: -30px -10px auto auto; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 26%, transparent), transparent); z-index: 0; }
-  .spot .label { position: relative; z-index: 1; font: 700 12px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--brand-ink); margin-bottom: 10px; }
+  .spot .label { position: relative; z-index: 1; display: flex; align-items: center; justify-content: flex-end; gap: 6px; font: 700 12px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--brand-ink); margin-bottom: 10px; }
   .spot .offer { position: relative; z-index: 1; max-width: 340px; margin-left: auto; box-shadow: var(--shadow-h); }
   @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } .spot { display: none; } .hero { padding-top: 26px; } }
   @media (max-width: 560px) {
@@ -95,28 +112,30 @@
   /* ── sections ── */
   section.block { padding: 40px 0 0; }
   .head { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-  .head h2 { font: 700 22px var(--head); letter-spacing: -.4px; margin: 0; }
+  .head h2 { font: 700 22px var(--head); letter-spacing: -.4px; margin: 0; display: flex; align-items: center; gap: 10px; }
+  .head h2 .hi { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--soft); color: var(--brand-ink); font-size: 18px; }
   .head p { margin: 2px 0 0; color: var(--dim); font-size: 14px; }
   .arrows { display: flex; gap: 6px; }
-  .arrows button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; }
+  .arrows button { width: 40px; height: 40px; font-size: 18px; transition: transform .12s; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; }
   @media (max-width: 560px) { .arrows { display: none; } }
   .rail { display: grid; grid-auto-flow: column; grid-auto-columns: 232px; gap: 14px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .rail::-webkit-scrollbar { display: none; }
   .rail > * { scroll-snap-align: start; }
 
-  /* ── stores ── */
-  .stores { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
-  @media (max-width: 480px) { .stores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
-  .storeTile { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); text-align: left; transition: transform .15s, box-shadow .15s, border-color .15s; min-width: 0; }
-  .storeTile:hover { transform: translateY(-2px); box-shadow: var(--shadow-h); }
-  .storeTile[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
-  .storeTile .ini { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font: 800 19px var(--head); color: #fff; overflow: hidden; }
-  .storeTile .ini.logo { background: #fff; border: 1px solid var(--line); }
-  .storeTile .ini img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
-  .storeTile > span { min-width: 0; }
-  .storeTile b { display: block; font: 700 15px var(--head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .storeTile small { display: block; color: var(--dim); font-size: 12.5px; line-height: 1.35; }
-  @media (max-width: 480px) { .storeTile { padding: 10px; gap: 9px; } .storeTile .ini { width: 36px; height: 36px; font-size: 16px; } .storeTile b { font-size: 14px; } .storeTile small + small { display: none; } }
+  /* ── stores: a strip that drifts on its own and follows your finger/mouse when dragged ── */
+  .marquee { position: relative; overflow: hidden; padding: 6px 0 14px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  .marquee.drag { cursor: grabbing; }
+  .mq-track { display: flex; gap: 14px; width: max-content; will-change: transform; }
+  .mq-item { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); text-align: left; transition: transform .2s, box-shadow .2s, border-color .2s; }
+  .mq-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-h); }
+  .mq-item[aria-pressed="true"] { border-color: var(--brand); box-shadow: 0 0 0 1.5px var(--brand), var(--shadow-h); }
+  .mq-item .ini { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font: 800 21px var(--head); color: #fff; overflow: hidden; }
+  .mq-item .ini.logo { background: #fff; border: 1px solid var(--line); }
+  .mq-item .ini img { width: 100%; height: 100%; object-fit: contain; padding: 6px; pointer-events: none; }
+  .mq-item b { display: block; font: 700 15px var(--head); white-space: nowrap; }
+  .mq-item small { display: block; color: var(--dim); font-size: 12.5px; white-space: nowrap; }
+  @media (max-width: 480px) { .mq-item { padding: 10px 14px 10px 10px; gap: 10px; } .mq-item .ini { width: 44px; height: 44px; } }
   .clearStore { margin-left: 10px; border: 0; background: none; color: var(--brand-ink); font: 600 14px var(--body); text-decoration: underline; padding: 0; vertical-align: middle; }
 
   /* ── filters ── */
@@ -138,11 +157,11 @@
   .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
   @media (max-width: 480px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
   .offer { position: relative; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); transition: transform .18s, box-shadow .18s; min-width: 0; }
-  .offer:hover { transform: translateY(-3px); box-shadow: var(--shadow-h); }
+  .offer:hover { transform: translateY(-2px); box-shadow: var(--shadow-h); }
   .pic { position: relative; width: 100%; height: 0; padding-top: 100%; background: #fff; overflow: hidden; flex: none; border-bottom: 1px solid var(--line2); }
   .pic img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; padding: 14px; transition: transform .3s; }
-  .offer:hover .pic img { transform: scale(1.04); }
-  .pic .ph { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 40px; opacity: .5; }
+  .offer:hover .pic img { transform: scale(1.03); }
+  .pic .ph { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 44px; color: var(--dim); opacity: .5; }
   .tag { position: absolute; top: 10px; left: 10px; display: inline-flex; gap: 6px; }
   .tag span { font: 800 12px var(--body); padding: 4px 8px; border-radius: 8px; }
   .tag .off { background: var(--hot); color: #fff; }
@@ -157,7 +176,8 @@
   .price b { font: 800 22px/1.1 var(--head); letter-spacing: -.5px; }
   .price b small { font-size: 13px; font-weight: 700; margin-right: 2px; }
   .code { display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1.5px dashed color-mix(in srgb, var(--brand) 60%, transparent); background: var(--soft); border-radius: 10px; padding: 5px 6px 5px 10px; font: 700 12px var(--body); color: var(--brand-ink); }
-  .code button { border: 0; background: var(--brand); color: #fff; border-radius: 7px; padding: 4px 8px; font-size: 11px; font-weight: 700; }
+  .code { gap: 8px; } .code > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .code button { flex: none; border: 0; background: var(--brand); color: #fff; border-radius: 8px; height: 32px; padding: 0 10px; font-size: 12px; font-weight: 700; transition: transform .12s; }
   .acts { display: flex; gap: 6px; }
   .go { flex: 1; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; background: var(--brand); color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; transition: background .12s; }
   .go:hover { background: var(--brand-ink); }
@@ -191,10 +211,15 @@
   footer .logo b { font-size: 15px; color: var(--ink); }
   .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 10px); background: var(--ink); color: var(--surface); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; opacity: 0; transition: .2s; pointer-events: none; z-index: 40; box-shadow: var(--shadow-h); }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  @media (pointer: coarse) {
+    .chip, .sel { height: 44px; } .go, .share { height: 44px; } .share { width: 44px; } .code button { height: 36px; }
+    footer a { display: inline-block; padding: 12px 0; }
+  }
   @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
+  <a class="skip" href="#ofertas">Pular para as ofertas</a>
   <header class="top"><div class="wrap">
     <a class="logo" href="#"><img src="img/logo.png" alt="Achei Barato"><b>Achei Barato</b></a>
     <label class="search">
@@ -210,7 +235,11 @@
   <section class="hero"><div class="wrap">
     <div>
       <span class="eyebrow"><i></i><span id="live">Ofertas novas o dia inteiro</span></span>
-      <h1>Promoções de verdade,<br><em>garimpadas a dedo.</em></h1>
+      <h1>Desconto de verdade<br> <em>nas maiores lojas do Brasil.</em></h1>
+      <label class="hero-search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="q2" placeholder="Buscar: tênis, air fryer, whey…" aria-label="Buscar ofertas" autocomplete="off" enterkeyhint="search">
+      </label>
       <p class="lead">A gente vasculha Amazon, Mercado Livre, Shopee e as lojas oficiais das marcas o dia todo e só publica o que tem desconto real. Você clica e compra direto na loja oficial.</p>
       <div class="cta">
         <a class="btn wa" href="grupo/" target="_blank" rel="noopener">Receber no WhatsApp</a>
@@ -223,25 +252,25 @@
         <div><b id="sLojas">–</b><span>lojas parceiras</span></div>
       </div>
     </div>
-    <aside class="spot" id="spot" hidden><div class="label" id="spotLabel">⚡ Maior desconto de hoje</div></aside>
+    <aside class="spot" id="spot" hidden><div class="label"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span id="spotLabel">Maior desconto de hoje</span></div></aside>
   </div></section>
 
   <main class="wrap">
     <section class="block" id="destaques" hidden>
-      <div class="head"><div><h2>🔥 Maiores descontos de hoje</h2><p>As ofertas mais baratas em relação ao preço de antes, publicadas hoje.</p></div>
+      <div class="head"><div><h2><span class="hi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>Maiores descontos de hoje</h2><p>As ofertas mais baratas em relação ao preço de antes, publicadas hoje.</p></div>
         <div class="arrows"><button type="button" data-rail="topRail" data-dir="-1" aria-label="Anterior">‹</button><button type="button" data-rail="topRail" data-dir="1" aria-label="Próximo">›</button></div></div>
       <div class="rail" id="topRail"></div>
     </section>
 
     <section class="block" id="cupons" hidden>
-      <div class="head"><div><h2>🎟️ Cupons ativos</h2><p>Copie o código e use na loja pelo nosso link. Cupom acaba rápido!</p></div>
+      <div class="head"><div><h2><span class="hi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg></span>Cupons ativos</h2><p>Copie o código e use na loja pelo nosso link. Cupom acaba rápido!</p></div>
         <div class="arrows"><button type="button" data-rail="couponRail" data-dir="-1" aria-label="Anterior">‹</button><button type="button" data-rail="couponRail" data-dir="1" aria-label="Próximo">›</button></div></div>
       <div class="rail" id="couponRail"></div>
     </section>
 
     <section class="block" id="lojas" hidden>
-      <div class="head"><div><h2>🏬 Lojas parceiras</h2><p>Escolha a loja e veja só as ofertas dela.</p></div></div>
-      <div class="stores" id="storeList"></div>
+      <div class="head"><div><h2><span class="hi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"/></svg></span>Lojas parceiras</h2><p>Arraste para o lado e toque na loja para ver só as ofertas dela.</p></div></div>
+      <div class="marquee" id="storeList"><div class="mq-track" id="mqTrack"></div></div>
     </section>
 
     <section class="block" id="ofertas">
@@ -272,6 +301,7 @@
 
   <footer><div class="wrap">
     <a class="logo" href="#"><img src="img/logo.png" alt="" width="28" height="28" style="width:28px;height:28px"><b>Achei Barato</b></a>
+    <nav class="storeNav" id="storeNav" aria-label="Lojas"></nav>
     <span>© 2026 Achei Barato · <a href="privacidade.html">Política de privacidade</a></span>
   </div></footer>
   <div class="toast" id="toast" role="status"></div>
@@ -280,12 +310,34 @@
   // Data: ofertas.json, written by the bot every few minutes (newest first).
   const STORE = { amazon: ['Amazon', 'var(--amazon)'], mercadolivre: ['Mercado Livre', 'var(--ml)'], shopee: ['Shopee', 'var(--shopee)'], aliexpress: ['AliExpress', 'var(--aliexpress)'] }
   // Same categories as the bot (src/offer/categories.ts).
+  // Line icons (Lucide, ISC licence) instead of emoji: emoji look different on every phone.
+  const IC = {
+    eletronicos: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/>',
+    eletrodomesticos: '<rect x="3" y="2" width="18" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M7 6h.01M11 6h.01"/>',
+    casa: '<path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3Zm0 0v7"/>',
+    cama: '<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>',
+    moda: '<path d="M20.4 3.5 16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.1a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.3-2.2z"/>',
+    calcados: '<path d="M4 16v-2.4C4 11.5 3 10.5 3 8c0-2.7 1.5-6 4.5-6C9.4 2 10 3.8 10 5.5c0 3.1-2 5.7-2 8.7V16a2 2 0 1 1-4 0ZM20 20v-2.4c0-2.1 1-3.1 1-5.6 0-2.7-1.5-6-4.5-6C14.6 6 14 7.8 14 9.5c0 3.1 2 5.7 2 8.7V20a2 2 0 1 0 4 0Z"/>',
+    acessorios: '<circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1M16.1 7.7l-.8-4.1a2 2 0 0 0-2-1.6h-2.6a2 2 0 0 0-2 1.6l-.8 4.1M7.9 16.4l.8 4a2 2 0 0 0 2 1.6h2.6a2 2 0 0 0 2-1.6l.8-4"/>',
+    beleza: '<path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9zM19 17v4M17 19h4"/>',
+    games: '<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6C2.6 9.4 2 14.5 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.4-1.4A2 2 0 0 1 9.8 16h4.4a2 2 0 0 1 1.4.6L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.5-.6-6.6-.7-7.3a4 4 0 0 0-4-3.7z"/>',
+    infantil: '<path d="M9 12h.01M15 12h.01M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/><path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5S14.6 8 13.5 8c-.8 0-1.5-.4-1.5-1"/>',
+    ferramentas: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
+    esporte: '<path d="M6.5 6.5h11M6.5 17.5h11M3 9.5v5M21 9.5v5M6.5 5v14M17.5 5v14"/>',
+    mercado: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5.1"/>',
+    outros: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/>',
+    cupom: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
+  }
+  const icon = (k) => { const t = document.createElement('template'); t.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k] || IC.outros}</svg>`; return t.content.firstChild }
+  // Same categories as the bot (src/offer/categories.ts).
   const CATS = [
-    ['eletronicos', '📱', 'Eletrônicos'], ['eletrodomesticos', '🏠', 'Eletrodomésticos'], ['casa', '🍳', 'Casa e cozinha'], ['cama', '🛏️', 'Cama e banho'],
-    ['moda', '👕', 'Moda'], ['calcados', '👟', 'Calçados'], ['acessorios', '⌚', 'Acessórios'], ['beleza', '💄', 'Beleza'], ['games', '🎮', 'Games'],
-    ['infantil', '🧸', 'Infantil'], ['ferramentas', '🔧', 'Ferramentas'], ['esporte', '🏋️', 'Esporte e saúde'], ['mercado', '🛒', 'Mercado'], ['outros', '🛍️', 'Outros'],
+    ['eletronicos', 'Eletrônicos'], ['eletrodomesticos', 'Eletrodomésticos'], ['casa', 'Casa e cozinha'], ['cama', 'Cama e banho'],
+    ['moda', 'Moda'], ['calcados', 'Calçados'], ['acessorios', 'Acessórios'], ['beleza', 'Beleza'], ['games', 'Games'],
+    ['infantil', 'Infantil'], ['ferramentas', 'Ferramentas'], ['esporte', 'Esporte e saúde'], ['mercado', 'Mercado'], ['outros', 'Outros'],
   ]
   const PAGE = 24
+  // Store pages (loja/asics/) are this same file one level down: paths start at ROOT.
+  const ROOT = document.documentElement.dataset.root || ''
   const LINK_OK = /^https:\/\/([a-z0-9-]+\.)*(amazon\.com\.br|mercadolivre\.com\.br|shopee\.com\.br|meli\.la|aliexpress\.com|awin1\.com)\//
   const $ = (id) => document.getElementById(id)
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e }
@@ -307,11 +359,12 @@
     ['amazon', 'Amazon', 'var(--amazon)', 'Marketplace'], ['mercadolivre', 'Mercado Livre', 'var(--ml)', 'Marketplace'],
     ['shopee', 'Shopee', 'var(--shopee)', 'Marketplace'], ['arno', 'Arno', '#d2232a', 'Loja oficial da marca'],
     ['asics', 'ASICS', '#001e62', 'Loja oficial da marca'], ['mizuno', 'Mizuno', '#001489', 'Loja oficial da marca'],
+    ['nike', 'Nike', '#111111', 'Loja oficial da marca'],
   ]
   // Logos in img/lojas/{key}.png (Awin stores: the logo from the Awin profile).
-  const LOGOS = new Set(['amazon', 'mercadolivre', 'shopee', 'arno', 'asics', 'mizuno'])
+  const LOGOS = new Set(['amazon', 'mercadolivre', 'shopee', 'arno', 'asics', 'mizuno', 'nike'])
   const storeColor = (key) => (PARTNERS.find((p) => p[0] === key) || [])[2] || 'var(--dim)'
-  let loja = new URLSearchParams(location.search).get('loja') || ''
+  let loja = document.documentElement.dataset.loja || new URLSearchParams(location.search).get('loja') || ''
   const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1800) }
   const copy = async (code) => { try { await navigator.clipboard.writeText(code); toast(`Cupom ${code} copiado ✓`) } catch { toast(`Cupom: ${code}`) } }
   const share = async (o) => {
@@ -322,21 +375,21 @@
 
   function meta(o) {
     const m = el('div', 'meta'); const s = el('span', 'store'); const dot = el('i'); dot.style.background = storeColor(storeKey(o))
-    s.append(dot, storeName(o)); m.append(s, el('span', '', ago(o.at))); return m
+    s.append(dot, storeName(o)); m.append(s, el('span', '', shelf(o) ? 'preço de hoje' : ago(o.at))); return m
   }
 
   function offerCard(o) {
     const card = el('article', 'offer')
     const pic = el('div', 'pic')
-    if (o.image && /^https:\/\//.test(o.image)) { const img = el('img'); img.src = o.image; img.alt = o.title; img.loading = 'lazy'; img.decoding = 'async'; pic.append(img) } else pic.append(el('span', 'ph', '🛍️'))
+    if (o.image && /^https:\/\//.test(o.image)) { const img = el('img'); img.src = o.image; img.alt = o.title; img.loading = 'lazy'; img.decoding = 'async'; pic.append(img) } else { const ph = el('span', 'ph'); ph.append(icon('outros')); pic.append(ph) }
     const d = off(o)
     const tag = el('div', 'tag')
     if (d >= 5) tag.append(el('span', 'off', `-${d}%`))
-    if (Date.now() - o.at < 3600e3) tag.append(el('span', 'new', 'NOVO'))
+    if (!shelf(o) && Date.now() - o.at < 3600e3) tag.append(el('span', 'new', 'NOVO'))
     if (tag.childElementCount) pic.append(tag)
     const body = el('div', 'body')
     body.append(meta(o), el('h3', '', o.title))
-    if (o.coupon) { const c = el('div', 'code', `🎟️ ${o.coupon}`); const b = el('button', '', 'Copiar'); b.type = 'button'; b.onclick = () => copy(o.coupon); c.append(b); body.append(c) }
+    if (o.coupon) { const c = el('div', 'code'); const cs = el('span'); cs.append(icon('cupom'), o.coupon); c.append(cs); const b = el('button', '', 'Copiar'); b.type = 'button'; b.onclick = () => copy(o.coupon); c.append(b); body.append(c) }
     const price = el('div', 'price')
     if (d) price.append(el('s', '', `R$ ${money(o.oldPrice)}`))
     if (o.price) { const b = el('b'); b.append(el('small', '', 'R$'), money(o.price)); price.append(b) }
@@ -362,6 +415,7 @@
   }
 
   let all = [], shown = PAGE, cat = ''
+  const shelf = (o) => o.src === 'catalogo'
   const offersOnly = () => all.filter((o) => o.kind !== 'cupom')
   const liveCoupons = () => all.filter((o) => o.kind === 'cupom' && Date.now() - o.at < 2 * 86400e3)
   function filtered() {
@@ -383,17 +437,19 @@
     // Inside a store: its active coupons first.
     const cps = loja ? liveCoupons().filter((o) => storeKey(o) === loja) : []
     box.replaceChildren(...cps.map(couponCard), ...list.slice(0, shown).map(offerCard))
-    if (!list.length && !cps.length) box.append(el('p', 'empty', 'Nenhuma oferta com esses filtros agora. Tente outra busca ou categoria 🙂'))
+    if (!list.length && !cps.length) box.append(el('p', 'empty', 'Nenhuma oferta com esses filtros agora. Tente outra busca ou categoria.'))
     $('count').textContent = `${list.length} oferta${list.length === 1 ? '' : 's'}` + (cps.length ? ` + ${cps.length} ${cps.length === 1 ? 'cupom' : 'cupons'}` : '')
     $('more').hidden = list.length <= shown
   }
   function setLoja(key, scroll) {
+    const home = document.documentElement.dataset.loja
+    if (home && key !== home) { location.href = key ? `${ROOT}loja/${key}/` : ROOT; return }
     loja = key; shown = PAGE; $('loja').value = key
-    const u = new URL(location.href); if (key) u.searchParams.set('loja', key); else u.searchParams.delete('loja'); history.replaceState(null, '', u)
+    const u = new URL(location.href); if (home) u.searchParams.delete('loja'); else if (key) u.searchParams.set('loja', key); else u.searchParams.delete('loja'); history.replaceState(null, '', u)
     const p = PARTNERS.find((x) => x[0] === key)
     const t = $('ofertasTit'); t.textContent = p ? `Ofertas ${p[0] === 'mercadolivre' ? 'do' : 'da'} ${p[1]}` : 'Todas as ofertas'
     if (p) { const b = el('button', 'clearStore', 'ver todas'); b.type = 'button'; b.onclick = () => setLoja('', false); t.append(b) }
-    document.querySelectorAll('.storeTile').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === key)))
+    document.querySelectorAll('.mq-item').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === key)))
     if (cat && !offersOnly().some((o) => (!key || storeKey(o) === key) && (o.cats || ['outros']).includes(cat))) cat = ''
     renderCats(); render(); if (scroll) $('ofertas').scrollIntoView({ block: 'start' })
   }
@@ -404,18 +460,25 @@
     // A new Awin store that isn't listed above still gets its own tile.
     for (const o of all) { const k = storeKey(o); if (!PARTNERS.some((p) => p[0] === k)) PARTNERS.push([k, storeName(o), 'var(--brand)', 'Loja oficial da marca']) }
     const sel = $('loja'); const first = el('option', '', 'Todas as lojas'); first.value = ''; sel.replaceChildren(first)
-    const box = $('storeList'); box.replaceChildren()
-    for (const [key, name, color, sub] of PARTNERS) {
+    const tile = (key, name, color, clone) => {
       const c = n(key), cc = nc(key)
-      const o = el('option', '', name); o.value = key; sel.append(o)
-      const b = el('button', 'storeTile'); b.type = 'button'; b.dataset.key = key
+      const b = el('button', 'mq-item'); b.type = 'button'; b.dataset.key = key; b.setAttribute('aria-pressed', String(loja === key))
+      if (clone) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true') }
       const ini = el('span', 'ini')
-      if (LOGOS.has(key)) { const img = el('img'); img.src = `img/lojas/${key}.png`; img.alt = ''; img.loading = 'lazy'; ini.classList.add('logo'); ini.append(img) } else { ini.textContent = name[0]; ini.style.background = color }
-      const tx = el('span'); tx.append(el('b', '', name), el('small', '', c || cc ? [c && plural(c, 'oferta'), cc && plural(cc, 'cupom').replace('cupoms', 'cupons')].filter(Boolean).join(' · ') : 'Novidades em breve'), el('small', '', sub))
-      b.append(ini, tx); b.onclick = () => setLoja(loja === key ? '' : key, loja !== key); box.append(b)
+      if (LOGOS.has(key)) { const img = el('img'); img.src = `${ROOT}img/lojas/${key}.png`; img.alt = ''; img.draggable = false; ini.classList.add('logo'); ini.append(img) } else { ini.textContent = name[0]; ini.style.background = color }
+      const tx = el('span'); tx.append(el('b', '', name), el('small', '', c || cc ? [c && plural(c, 'oferta'), cc && plural(cc, 'cupom').replace('cupoms', 'cupons')].filter(Boolean).join(' · ') : 'Novidades em breve'))
+      b.append(ini, tx); b.onclick = () => { if (mq.moved) return; setLoja(loja === key ? '' : key, loja !== key) }
+      return b
     }
-    $('sLojas').textContent = String(PARTNERS.length)
+    for (const [key, name] of PARTNERS) { const o = el('option', '', name); o.value = key; sel.append(o) }
+    const track = $('mqTrack'); track.replaceChildren(...PARTNERS.map((p) => tile(p[0], p[1], p[2], false)))
     $('lojas').hidden = false
+    // Copies so the strip never runs out while it drifts (only the first set is reachable by keyboard).
+    const setW = track.scrollWidth + 14; const copies = Math.max(1, Math.ceil(($('storeList').clientWidth * 2) / setW))
+    for (let i = 0; i < copies; i++) track.append(...PARTNERS.map((p) => tile(p[0], p[1], p[2], true)))
+    mq.setW = setW; mq.start()
+    $('storeNav').replaceChildren(el('span', '', 'Lojas:'), ...PARTNERS.map(([key, name]) => { const a = el('a', '', name); a.href = `${ROOT}loja/${key}/`; return a }))
+    $('sLojas').textContent = String(PARTNERS.length)
   }
   function renderCats() {
     const offers = offersOnly().filter((o) => !loja || storeKey(o) === loja), n = (id) => offers.filter((o) => (o.cats || ['outros']).includes(id)).length
@@ -425,33 +488,84 @@
       b.onclick = () => { cat = id; shown = PAGE; renderCats(); render() }; box.append(b)
     }
     chip('', 'Todas', offers.length)
-    for (const [id, emoji, name] of CATS) { const c = n(id); if (c) chip(id, `${emoji} ${name}`, c) }
+    for (const [id, name] of CATS) { const c = n(id); if (c) { chip(id, name, c); box.lastChild.prepend(icon(id)) } }
+  }
+
+  // Store strip: drifts left slowly, pauses on hover/focus, follows a drag (mouse or finger) and keeps the throw.
+  const mq = {
+    x: 0, v: 0, setW: 0, moved: false, running: false, paused: false,
+    start() {
+      const box = $('storeList'), track = $('mqTrack'), still = matchMedia('(prefers-reduced-motion: reduce)').matches
+      const SPEED = 0.35 // px per frame when nobody touches it
+      let down = null, last = 0, lastT = 0
+      const wrap = () => { if (mq.setW) { mq.x %= mq.setW; if (mq.x > 0) mq.x -= mq.setW } }
+      const paint = () => { wrap(); track.style.transform = `translate3d(${mq.x}px,0,0)` }
+      box.onpointerdown = (e) => { down = { x: e.clientX, y: e.clientY, sx: mq.x }; last = e.clientX; lastT = performance.now(); mq.v = 0; mq.moved = false }
+      box.onpointermove = (e) => {
+        if (!down) return
+        const dx = e.clientX - down.x
+        if (!mq.moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - down.y)) { mq.moved = true; box.classList.add('drag'); box.setPointerCapture(e.pointerId) }
+        if (!mq.moved) return
+        const t = performance.now(); mq.v = ((e.clientX - last) / Math.max(1, t - lastT)) * 16; last = e.clientX; lastT = t
+        mq.x = down.sx + dx; paint()
+      }
+      const up = () => { if (!down) return; down = null; box.classList.remove('drag'); setTimeout(() => (mq.moved = false), 0) }
+      box.onpointerup = up; box.onpointercancel = up
+      box.onmouseenter = () => (mq.paused = true); box.onmouseleave = () => (mq.paused = false)
+      box.onfocusin = () => (mq.paused = true); box.onfocusout = () => (mq.paused = false)
+      box.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); mq.x -= e.deltaX; paint() } }, { passive: false })
+      paint()
+      if (mq.running) return; mq.running = true
+      const tick = () => {
+        if (!down) {
+          if (Math.abs(mq.v) > 0.1) { mq.x += mq.v; mq.v *= 0.95 } // the throw slows down…
+          else if (!mq.paused && !still && !document.hidden) mq.x -= SPEED // …then the drift takes over
+          paint()
+        }
+        requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    },
   }
 
   // skeleton while loading
   $('lista').replaceChildren(...Array.from({ length: 8 }, () => el('div', 'sk')))
 
-  fetch('ofertas.json?' + Date.now()).then((r) => (r.ok ? r.json() : null)).then((data) => {
-    all = ((data && data.ofertas) || []).filter((o) => LINK_OK.test(o.link || ''))
+  const getJSON = (name) => fetch(`${ROOT}${name}?${Date.now()}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+  Promise.all([getJSON('ofertas.json'), getJSON('catalogo.json')]).then(([data, catalog]) => {
+    // What went to the groups first (newest first), then the store shelves.
+    const feed = ((data && data.ofertas) || []).filter((o) => LINK_OK.test(o.link || ''))
+    const seenT = new Set(feed.map((o) => fold(o.title)))
+    const shelves = ((catalog && catalog.itens) || []).filter((o) => LINK_OK.test(o.link || '') && !seenT.has(fold(o.title)))
+    all = [...feed, ...shelves]
     if (!all.length) { $('lista').replaceChildren(el('p', 'empty', 'As ofertas de hoje já já aparecem aqui.')); return }
     // "Hoje" = since midnight (23/11: offers from last night still showed up as today's).
     const midnight = new Date().setHours(0, 0, 0, 0)
-    const day = offersOnly().filter((o) => o.at >= midnight)
+    const day = offersOnly().filter((o) => !shelf(o) && o.at >= midnight)
     const top = [...day].filter((o) => off(o) >= 20).sort((a, b) => off(b) - off(a))
     $('live').textContent = `Nova oferta ${ago(all[0].at)}`
     $('sToday').textContent = String(day.length)
     $('sTop').textContent = top[0] ? `-${off(top[0])}%` : '–'
     $('stats').hidden = false
-    if (top[0]) { if (Date.now() - top[0].at < 2 * 3600e3) $('spotLabel').textContent = '⚡ Oferta do momento'; $('spot').append(offerCard(top[0])); $('spot').hidden = false }
+    if (top[0]) { if (Date.now() - top[0].at < 2 * 3600e3) $('spotLabel').textContent = 'Oferta do momento'; $('spot').append(offerCard(top[0])); $('spot').hidden = false }
     if (top.length >= 3) { $('topRail').append(...top.slice(1, 11).map(offerCard)); $('destaques').hidden = false }
     const cupons = liveCoupons().slice(0, 10)
     if (cupons.length) { $('couponRail').append(...cupons.map(couponCard)); $('cupons').hidden = false }
-    $('atualizado').textContent = `Atualizado ${ago(Date.parse(data.atualizado))}. Preços podem mudar: confira sempre na loja.`
-    renderStores(); setLoja(PARTNERS.some((p) => p[0] === loja) ? loja : '', !!loja)
+    $('atualizado').textContent = `Atualizado ${ago(Date.parse((data && data.atualizado) || Date.now()))}. Preços podem mudar: confira sempre na loja.`
+    // A store page leads with that store: no rails of every store's deals and coupons above it.
+    if (document.documentElement.dataset.loja) { $('destaques').hidden = true; $('cupons').hidden = true }
+    const n = offersOnly().length
+    $('q').placeholder = `Buscar em ${n} ofertas`; $('q2').placeholder = `Buscar em ${n} ofertas: tênis, air fryer…`
+    renderStores(); setLoja(PARTNERS.some((p) => p[0] === loja) ? loja : '', !!loja && !document.documentElement.dataset.loja)
   }).catch(() => $('lista').replaceChildren(el('p', 'empty', 'Não deu para carregar as ofertas agora. Tente de novo em instantes.')))
 
   let t
-  $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = PAGE; render(); if ($('q').value.trim()) $('ofertas').scrollIntoView({ block: 'start' }) }, 250) })
+  $('q2').addEventListener('input', () => { $('q').value = $('q2').value; $('q').dispatchEvent(new Event('input')) })
+  $('q').addEventListener('input', () => { if ($('q2').value !== $('q').value) $('q2').value = $('q').value })
+  // Once the big box scrolls away, the bar shows its own search (same text, the cursor moves there).
+  new IntersectionObserver(([e]) => document.querySelector('.top').classList.toggle('ss', !e.isIntersecting && innerWidth <= 760), { rootMargin: '-64px 0px 0px 0px' }).observe(document.querySelector('.hero-search'))
+  const follow = () => { if (document.activeElement === $('q2')) { document.querySelector('.top').classList.add('ss'); const q = $('q'); q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length) } }
+  $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = PAGE; render(); if ($('q').value.trim()) { follow(); $('ofertas').scrollIntoView({ block: 'start' }) } }, 250) })
   $('loja').onchange = () => setLoja($('loja').value, false)
   for (const id of ['faixa', 'ordem']) $(id).onchange = () => { shown = PAGE; render() }
   $('more').onclick = () => { shown += PAGE; render() }

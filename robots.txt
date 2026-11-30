@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://acheibaratopromos.github.io/sitemap.xml
