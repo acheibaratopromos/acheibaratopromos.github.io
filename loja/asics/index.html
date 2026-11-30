@@ -549,7 +549,13 @@
     $('sToday').textContent = String(day.length)
     $('sTop').textContent = top[0] ? `-${off(top[0])}%` : '–'
     $('stats').hidden = false
-    if (top[0]) { if (Date.now() - top[0].at < 2 * 3600e3) $('spotLabel').textContent = 'Oferta do momento'; $('spot').append(offerCard(top[0])); $('spot').hidden = false }
+    // A store page highlights that store's biggest discount, not another store's.
+    const pageStore = document.documentElement.dataset.loja
+    const best = pageStore ? offersOnly().filter((o) => storeKey(o) === pageStore).sort((a, b) => off(b) - off(a))[0] : top[0]
+    if (best) {
+      $('spotLabel').textContent = pageStore ? `Maior desconto da ${storeName(best)}` : Date.now() - best.at < 2 * 3600e3 ? 'Oferta do momento' : 'Maior desconto de hoje'
+      $('spot').append(offerCard(best)); $('spot').hidden = false
+    }
     if (top.length >= 3) { $('topRail').append(...top.slice(1, 11).map(offerCard)); $('destaques').hidden = false }
     const cupons = liveCoupons().slice(0, 10)
     if (cupons.length) { $('couponRail').append(...cupons.map(couponCard)); $('cupons').hidden = false }
