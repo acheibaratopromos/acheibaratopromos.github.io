@@ -265,7 +265,7 @@
     ['infantil', '🧸', 'Infantil'], ['ferramentas', '🔧', 'Ferramentas'], ['esporte', '🏋️', 'Esporte e saúde'], ['mercado', '🛒', 'Mercado'], ['outros', '🛍️', 'Outros'],
   ]
   const PAGE = 24
-  const LINK_OK = /^https:\/\/([a-z0-9-]+\.)*(amazon\.com\.br|mercadolivre\.com\.br|shopee\.com\.br|meli\.la|aliexpress\.com)\//
+  const LINK_OK = /^https:\/\/([a-z0-9-]+\.)*(amazon\.com\.br|mercadolivre\.com\.br|shopee\.com\.br|meli\.la|aliexpress\.com|awin1\.com)\//
   const $ = (id) => document.getElementById(id)
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e }
   const fold = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -277,7 +277,8 @@
     const h = Math.round(m / 60)
     return h < 24 ? `há ${h} h` : `há ${Math.round(h / 24)} d`
   }
-  const storeName = (o) => (STORE[o.store] || ['Loja'])[0]
+  // Awin stores (Arno, …) bring their own name.
+  const storeName = (o) => o.storeName || (STORE[o.store] || ['Loja'])[0]
   const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1800) }
   const copy = async (code) => { try { await navigator.clipboard.writeText(code); toast(`Cupom ${code} copiado ✓`) } catch { toast(`Cupom: ${code}`) } }
   const share = async (o) => {
