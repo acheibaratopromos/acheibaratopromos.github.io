@@ -506,7 +506,7 @@
     const u = new URL(location.href); if (home) u.searchParams.delete('loja'); else if (key) u.searchParams.set('loja', key); else u.searchParams.delete('loja'); history.replaceState(null, '', u)
     const p = PARTNERS.find((x) => x[0] === key)
     const t = $('ofertasTit'); t.textContent = p ? `Ofertas ${p[0] === 'mercadolivre' ? 'do' : 'da'} ${p[1]}` : 'Todas as ofertas'
-    if (p) { const b = el('button', 'clearStore', 'ver todas'); b.type = 'button'; b.onclick = () => setLoja('', false); t.append(b) }
+    if (p) { const b = el('button', 'clearStore', 'todas as lojas'); b.type = 'button'; b.onclick = () => setLoja('', false); t.append(b) }
     document.querySelectorAll('.mq-item').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === key)))
     if (cat && !offersOnly().some((o) => (!key || storeKey(o) === key) && (o.cats || ['outros']).includes(cat))) cat = ''
     renderCats(); render(); if (scroll) $('ofertas').scrollIntoView({ block: 'start' })
