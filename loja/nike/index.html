@@ -340,7 +340,7 @@
 
   <footer><div class="wrap">
     <a class="logo" href="../../"><img src="../../img/logo.png" alt="" width="28" height="28" style="width:28px;height:28px"><b>Achei Barato</b></a>
-    <nav class="storeNav" id="storeNav" aria-label="Lojas"><span>Lojas:</span><a href="../../loja/amazon/">Amazon</a><a href="../../loja/mercadolivre/">Mercado Livre</a><a href="../../loja/shopee/">Shopee</a><a href="../../loja/nike/">Nike</a><a href="../../loja/asics/">ASICS</a><a href="../../loja/mizuno/">Mizuno</a><a href="../../loja/arno/">Arno</a><span>Cupons:</span><a href="../../cupom/amazon/">Cupom Amazon</a><a href="../../cupom/mercadolivre/">Cupom Mercado Livre</a><a href="../../cupom/shopee/">Cupom Shopee</a></nav>
+    <nav class="storeNav" id="storeNav" aria-label="Lojas"><span>Lojas:</span><a href="../../loja/amazon/">Amazon</a><a href="../../loja/mercadolivre/">Mercado Livre</a><a href="../../loja/shopee/">Shopee</a><a href="../../loja/nike/">Nike</a><a href="../../loja/asics/">ASICS</a><a href="../../loja/mizuno/">Mizuno</a><a href="../../loja/arno/">Arno</a><span>Cupons:</span><a href="../../cupom/amazon/">Cupom Amazon</a><a href="../../cupom/mercadolivre/">Cupom Mercado Livre</a><a href="../../cupom/shopee/">Cupom Shopee</a><a href="../../cupom/mizuno/">Cupom Mizuno</a><a href="../../cupom/arno/">Cupom Arno</a></nav>
     <span>© 2026 Achei Barato · <a href="../../sobre/">Sobre nós</a> · <a href="../../cupom/">Cupons</a> · <a href="../../privacidade.html">Política de privacidade</a></span>
   </div></footer>
   <div class="toast" id="toast" role="status"></div>
@@ -477,7 +477,27 @@
   let all = [], shown = PAGE, cat = ''
   const shelf = (o) => o.src === 'catalogo'
   const offersOnly = () => all.filter((o) => o.kind !== 'cupom')
-  const liveCoupons = () => all.filter((o) => o.kind === 'cupom' && Date.now() - o.at < 2 * 86400e3)
+  // Active: until the store's own end date when it gave one (Awin), else 2 days (same as the coupon pages).
+  const isLive = (o) => (o.until ? Date.now() < o.until : Date.now() - o.at < 2 * 86400e3)
+  let couponFile = []
+  const liveCoupons = () => {
+    // cupons.json (every coupon of the last 30 days) plus ofertas.json; one per code and store.
+    const seen = new Set(), out = []
+    for (const o of [...couponFile, ...all.filter((x) => x.kind === 'cupom')].sort((a, b) => b.at - a.at)) {
+      const k = storeKey(o) + ':' + String(o.coupon || '').toUpperCase()
+      if (!o.coupon || seen.has(k) || !isLive(o)) continue
+      seen.add(k); out.push(o)
+    }
+    return out
+  }
+  // The rail takes turns between stores (01/12: ten Kabum codes in a row hid every other store's).
+  const mixStores = (list) => {
+    const by = new Map()
+    for (const o of list) { const k = storeKey(o); if (!by.has(k)) by.set(k, []); by.get(k).push(o) }
+    const out = [], qs = [...by.values()]
+    while (qs.some((q) => q.length)) for (const q of qs) if (q.length) out.push(q.shift())
+    return out
+  }
   function filtered() {
     const q = fold($('q').value.trim()).split(/\s+/).filter(Boolean)
     const [min, max] = ($('faixa').value || '-').split('-').map((x) => (x ? Number(x) : null))
@@ -592,7 +612,8 @@
   $('lista').replaceChildren(...Array.from({ length: 8 }, () => el('div', 'sk')))
 
   const getJSON = (name) => fetch(`${ROOT}${name}?${Date.now()}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
-  Promise.all([getJSON('ofertas.json'), getJSON('catalogo.json')]).then(([data, catalog]) => {
+  Promise.all([getJSON('ofertas.json'), getJSON('catalogo.json'), getJSON('cupons.json')]).then(([data, catalog, cps]) => {
+    couponFile = ((cps && cps.cupons) || []).filter((o) => LINK_OK.test(o.link || ''))
     // What went to the groups first (newest first), then the store shelves.
     const feed = ((data && data.ofertas) || []).filter((o) => LINK_OK.test(o.link || ''))
     const seenT = new Set(feed.map((o) => fold(o.title)))
@@ -615,7 +636,7 @@
       $('spot').append(offerCard(best)); $('spot').hidden = false
     }
     if (top.length >= 3) { $('topRail').append(...top.slice(1, 11).map(offerCard)); $('destaques').hidden = false }
-    const cupons = liveCoupons().slice(0, 10)
+    const cupons = mixStores(liveCoupons()).slice(0, 16)
     if (cupons.length) { $('couponRail').append(...cupons.map(couponCard)); $('cupons').hidden = false }
     $('atualizado').textContent = `Atualizado ${ago(Date.parse((data && data.atualizado) || Date.now()))}. Preços podem mudar: confira sempre na loja.`
     // A store page leads with that store: no rails of every store's deals and coupons above it.
