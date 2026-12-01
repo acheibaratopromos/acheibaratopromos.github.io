@@ -338,6 +338,8 @@
   const PAGE = 24
   // Store pages (loja/asics/) are this same file one level down: paths start at ROOT.
   const ROOT = document.documentElement.dataset.root || ''
+  // The offers load after the page, so the browser's own scroll restore lands at a random spot: start at the top.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
   const LINK_OK = /^https:\/\/([a-z0-9-]+\.)*(amazon\.com\.br|mercadolivre\.com\.br|shopee\.com\.br|meli\.la|aliexpress\.com|awin1\.com)\//
   const $ = (id) => document.getElementById(id)
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e }
@@ -562,7 +564,9 @@
     if (document.documentElement.dataset.loja) { $('destaques').hidden = true; $('cupons').hidden = true }
     const n = offersOnly().length
     $('q').placeholder = `Buscar em ${n} ofertas`; $('q2').placeholder = `Buscar em ${n} ofertas: tênis, air fryer…`
-    renderStores(); setLoja(PARTNERS.some((p) => p[0] === loja) ? loja : '', !!loja && !document.documentElement.dataset.loja)
+    // A refresh starts at the top (30/11: a refresh after picking a store jumped to the middle).
+    const reload = (performance.getEntriesByType('navigation')[0] || {}).type === 'reload'
+    renderStores(); setLoja(PARTNERS.some((p) => p[0] === loja) ? loja : '', !!loja && !reload && !document.documentElement.dataset.loja)
   }).catch(() => $('lista').replaceChildren(el('p', 'empty', 'Não deu para carregar as ofertas agora. Tente de novo em instantes.')))
 
   let t
