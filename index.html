@@ -119,7 +119,7 @@
   }
 
   /* ── sections ── */
-  section.block { padding: 40px 0 0; }
+  section.block { padding: 40px 0 0; scroll-margin-top: 30px; }
   .head { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
   .head h2 { font: 700 22px var(--head); letter-spacing: -.4px; margin: 0; display: flex; align-items: center; gap: 10px; }
   .head h2 .hi { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--soft); color: var(--brand-ink); font-size: 18px; }
@@ -252,7 +252,7 @@
 </style>
 </head>
 <body>
-  <a class="skip" href="#ofertas">Pular para as ofertas</a>
+  <a class="skip" href="#ofertas" data-goto="ofertas">Pular para as ofertas</a>
   <header class="top"><div class="wrap">
     <a class="logo" href="#"><img src="img/logo.png" alt="Achei Barato"><b>Achei Barato</b></a>
     <label class="search">
@@ -279,7 +279,7 @@
         <a class="btn wa" href="grupo/" target="_blank" rel="noopener">Receber no WhatsApp</a>
         <a class="btn tg" href="https://t.me/+ThWZ9AB-ux1iNDQ5" target="_blank" rel="noopener">Receber no Telegram</a>
         <button class="btn ghost shareSite" type="button" aria-label="Compartilhar o Achei Barato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span class="t">Compartilhar</span></button>
-        <a class="btn ghost hide-sm" href="#ofertas">Ver ofertas ↓</a>
+        <a class="btn ghost hide-sm" href="#ofertas" data-goto="ofertas">Ver ofertas ↓</a>
       </div>
       <div class="stats" id="stats" hidden>
         <div><b id="sToday">–</b><span>ofertas hoje</span></div>
@@ -633,11 +633,15 @@
   // Once the big box scrolls away, the bar shows its own search (same text, the cursor moves there).
   new IntersectionObserver(([e]) => document.querySelector('.top').classList.toggle('ss', !e.isIntersecting && innerWidth <= 760), { rootMargin: '-64px 0px 0px 0px' }).observe(document.querySelector('.hero-search'))
   const follow = () => { if (document.activeElement === $('q2')) { document.querySelector('.top').classList.add('ss'); const q = $('q'); q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length) } }
-  $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = PAGE; render(); if ($('q').value.trim()) { follow(); $('ofertas').scrollIntoView({ block: 'start' }) } }, 250) })
+  $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = PAGE; render(); if ($('q').value.trim()) { follow(); const top = $('ofertas').getBoundingClientRect().top; if (top < -5 || top > innerHeight * 0.6) $('ofertas').scrollIntoView({ block: 'start' }) } }, 250) })
   $('loja').onchange = () => setLoja($('loja').value, false)
   for (const id of ['faixa', 'ordem']) $(id).onchange = () => { shown = PAGE; render() }
   $('more').onclick = () => { shown += PAGE; render() }
-  document.querySelectorAll('[data-rail]').forEach((b) => (b.onclick = () => $(b.dataset.rail).scrollBy({ left: Number(b.dataset.dir) * 500, behavior: 'smooth' })))
+  // "Ver ofertas ↓" scrolls without leaving #ofertas in the address (30/11: a refresh then jumped to the middle).
+  document.querySelectorAll('[data-goto]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); $(a.dataset.goto).scrollIntoView({ block: 'start' }); $(a.dataset.goto).focus?.({ preventScroll: true }) }))
+  // An old link with #ofertas: drop it from the address so a refresh starts at the top.
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+  document.querySelectorAll('[data-rail]').forEach((b) => (b.onclick = () => $(b.dataset.rail).scrollBy({ left: Number(b.dataset.dir) * Math.max(200, $(b.dataset.rail).clientWidth * 0.9), behavior: "smooth" })))
 </script>
 </body>
 </html>
