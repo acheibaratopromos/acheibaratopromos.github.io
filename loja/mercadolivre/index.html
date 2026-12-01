@@ -101,6 +101,7 @@
     .hero p.lead { font-size: 15px; margin-bottom: 14px; }
     .hero .cta { flex-wrap: nowrap; }
     .hero .cta .btn { flex: 1; height: 44px; padding: 0 8px; font-size: 13.5px; }
+    .hero .cta { flex-wrap: wrap; } .hero .cta .btn { flex: 1 1 0; min-width: 0; } .hero .cta .shareSite { flex: 1 0 100%; }
     .hide-sm { display: none !important; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
     .stats b { font-size: 19px; }
@@ -247,6 +248,7 @@
     <nav class="join" aria-label="Entrar nos grupos">
       <a class="btn wa" href="../../grupo/" target="_blank" rel="noopener" title="Grupo no WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.2.5.1.6 0l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2Z"/></svg><span class="t">WhatsApp</span></a>
       <a class="btn tg" href="https://t.me/+ThWZ9AB-ux1iNDQ5" target="_blank" rel="noopener" title="Grupo no Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.6 20c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.2-8.3c.4-.4-.1-.6-.6-.2L6 13.6l-4.9-1.5c-1.1-.3-1.1-1 .2-1.5L20.5 3c.9-.3 1.7.2 1.4 1.3Z"/></svg><span class="t">Telegram</span></a>
+      <button class="btn ghost shareSite" type="button" title="Compartilhar com alguém" aria-label="Compartilhar o Achei Barato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span class="t">Compartilhar</span></button>
     </nav>
   </div></header>
 
@@ -262,6 +264,7 @@
       <div class="cta">
         <a class="btn wa" href="../../grupo/" target="_blank" rel="noopener">Receber no WhatsApp</a>
         <a class="btn tg" href="https://t.me/+ThWZ9AB-ux1iNDQ5" target="_blank" rel="noopener">Receber no Telegram</a>
+        <button class="btn ghost shareSite" type="button" aria-label="Compartilhar o Achei Barato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span class="t">Compartilhar</span></button>
         <a class="btn ghost hide-sm" href="#ofertas">Ver ofertas ↓</a>
       </div>
       <div class="stats" id="stats" hidden>
@@ -390,6 +393,14 @@
   let loja = document.documentElement.dataset.loja || new URLSearchParams(location.search).get('loja') || ''
   const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1800) }
   const copy = async (code) => { try { await navigator.clipboard.writeText(code); toast(`Cupom ${code} copiado ✓`) } catch { toast(`Cupom: ${code}`) } }
+  // "Compartilhar" next to the group buttons (30/11): sends /entrar/ (offers of the day + one button to a group with room).
+  const shareSite = async () => {
+    const url = 'https://acheibaratopromos.github.io/entrar/'
+    const text = '🛒 Achei Barato: promoção de verdade na Amazon, Mercado Livre, Shopee e lojas oficiais, conferida todo dia. Entra no grupo:'
+    if (navigator.share) { try { await navigator.share({ title: 'Achei Barato', text, url }) } catch {} return }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); toast('Link copiado ✓ É só colar pra quem quiser') } catch { window.open('https://wa.me/?text=' + encodeURIComponent(`${text} ${url}`), '_blank', 'noopener') }
+  }
+  document.querySelectorAll('.shareSite').forEach((b) => (b.onclick = shareSite))
   const share = async (o) => {
     const text = `${o.title}${o.price ? ` por R$ ${money(o.price)}` : ''} 👉 ${o.link}`
     if (navigator.share) { try { await navigator.share({ title: o.title, text }) } catch {} } else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener')
