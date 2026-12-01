@@ -187,10 +187,25 @@
   @media (max-width: 480px) { .body { padding: 10px; gap: 6px; } .price b { font-size: 18px; } .share { display: none; } .go { font-size: 13px; } }
 
   /* coupons */
-  .coupon .pic { background: linear-gradient(140deg, #ffae00, var(--brand) 50%, var(--hot)); border: 0; }
-  .ticket { position: absolute; inset: 14px; border: 2px dashed rgba(255,255,255,.7); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; padding: 8px; }
-  .ticket span { font-size: 12px; font-weight: 600; opacity: .9; text-transform: uppercase; letter-spacing: .08em; }
-  .ticket b { font: 800 22px var(--head); letter-spacing: .5px; word-break: break-all; margin-top: 4px; }
+  /* Same look as the coupon picture in the groups (30/11): the store's colours, its logo next to ours, the code on a white ticket. */
+  .coupon .pic { --bg: linear-gradient(140deg, #ffb200, #e8322b); --fg: #fff; --ink: #e8322b; background: var(--bg); border: 0; }
+  .cc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 7%; color: var(--fg); text-align: center; }
+  .cc-top { width: 100%; height: 22%; background: #fff; border-radius: 14px; display: flex; align-items: center; }
+  .cc-top > * { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; padding: 6px 10px; }
+  .cc-top > * + * { border-left: 2px solid #e6dfd7; gap: 6px; }
+  .cc-top img { max-width: 100%; max-height: 100%; object-fit: contain; position: static; padding: 0; transform: none !important; }
+  .cc-top .ours { gap: 5px; padding: 6px; }
+  .cc-top .ours img { width: clamp(20px, 13cqw, 30px); height: auto; aspect-ratio: 1; border-radius: 50%; flex: none; }
+  .cc-top .ours b { font: 800 clamp(9px, 5.6cqw, 13px) var(--head); color: #1b1714; white-space: nowrap; }
+  .cc-top .sname { font: 900 15px var(--head); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cc-lbl { font: 900 15px var(--head); letter-spacing: .3em; margin-right: -.3em; }
+  .cc-tk { position: relative; width: 100%; background: #fff; border-radius: 12px; padding: 16px 22px; }
+  .cc-tk::before, .cc-tk::after { content: ''; position: absolute; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; }
+  .coupon .pic .cc-tk::before, .coupon .pic .cc-tk::after { background: var(--notch, var(--bg)); }
+  .cc-tk::before { left: -11px; } .cc-tk::after { right: -11px; }
+  .cc-tk b { display: block; border: 2px dashed color-mix(in srgb, var(--ink) 40%, transparent); border-radius: 8px; padding: 10px 6px; font: 900 clamp(15px, 6.5cqw, 26px) var(--head); color: var(--ink); letter-spacing: .04em; word-break: break-all; }
+  .coupon .pic { container-type: inline-size; }
+  .cc-ft { font-size: 11px; font-weight: 600; opacity: .85; }
   .det { margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--ink2); display: grid; gap: 2px; }
   .det li::before { content: "✓ "; color: var(--ok); font-weight: 700; }
 
@@ -366,6 +381,8 @@
     ['nike', 'Nike', '#111111', 'Loja oficial da marca'],
   ]
   // Logos in img/lojas/{key}.png (Awin stores: the logo from the Awin profile).
+  // Same colours as the coupon picture in the groups (src/channels/couponCard.ts THEMES): background, text, code.
+  const CTHEME = { amazon: ['#ff9900', '#131921', '#131921'], mercadolivre: ['#ffe600', '#2d3277', '#2d3277'], shopee: ['#ee4d2d', '#fff', '#ee4d2d'], aliexpress: ['#e62e04', '#fff', '#e62e04'], nike: ['#111', '#fff', '#111'], asics: ['#001e62', '#fff', '#001e62'], mizuno: ['#001489', '#fff', '#001489'], arno: ['#d2232a', '#fff', '#d2232a'] }
   const LOGOS = new Set(['amazon', 'mercadolivre', 'shopee', 'arno', 'asics', 'mizuno', 'nike'])
   const storeColor = (key) => (PARTNERS.find((p) => p[0] === key) || [])[2] || 'var(--dim)'
   let loja = document.documentElement.dataset.loja || new URLSearchParams(location.search).get('loja') || ''
@@ -408,8 +425,15 @@
 
   function couponCard(o) {
     const card = el('article', 'offer coupon')
-    const pic = el('div', 'pic'); const t = el('div', 'ticket')
-    t.append(el('span', '', `Cupom ${storeName(o)}`), el('b', '', o.coupon || '')); pic.append(t)
+    const pic = el('div', 'pic'); const key = storeKey(o), th = CTHEME[key]
+    if (th) { pic.style.setProperty('--bg', th[0]); pic.style.setProperty('--fg', th[1]); pic.style.setProperty('--ink', th[2]) }
+    else pic.style.setProperty('--notch', '#f04a1c')
+    const cc = el('div', 'cc'), top = el('div', 'cc-top'), st = el('div')
+    if (LOGOS.has(key)) { const i = el('img'); i.src = `${ROOT}img/lojas/${key}.png`; i.alt = storeName(o); st.append(i) } else st.append(el('span', 'sname', storeName(o)))
+    const ours = el('div', 'ours'); const oi = el('img'); oi.src = `${ROOT}img/logo.png`; oi.alt = ''; ours.append(oi, el('b', '', 'Achei Barato'))
+    top.append(st, ours)
+    const tk = el('div', 'cc-tk'); tk.append(el('b', '', o.coupon || ''))
+    cc.append(top, el('span', 'cc-lbl', 'CUPOM'), tk, el('span', 'cc-ft', 'Cupom acaba rápido')); pic.append(cc)
     const body = el('div', 'body'); body.append(meta(o))
     if (o.details && o.details.length) { const ul = el('ul', 'det'); for (const x of o.details.slice(0, 3)) ul.append(el('li', '', x)); body.append(ul) }
     const acts = el('div', 'acts'); acts.style.marginTop = 'auto'
