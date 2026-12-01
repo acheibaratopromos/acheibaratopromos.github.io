@@ -527,7 +527,7 @@
       const ini = el('span', 'ini')
       if (LOGOS.has(key)) { const img = el('img'); img.src = `${ROOT}img/lojas/${key}.png`; img.alt = ''; img.draggable = false; ini.classList.add('logo'); ini.append(img) } else { ini.textContent = name[0]; ini.style.background = color }
       const tx = el('span'); tx.append(el('b', '', name), el('small', '', c || cc ? [c && plural(c, 'oferta'), cc && plural(cc, 'cupom').replace('cupoms', 'cupons')].filter(Boolean).join(' · ') : 'Novidades em breve'))
-      b.append(ini, tx); b.onclick = () => { if (mq.moved) return; setLoja(loja === key ? '' : key, loja !== key) }
+      b.append(ini, tx); b.onclick = () => { if (mq.moved) return; setLoja(loja === key ? '' : key, false) }
       return b
     }
     for (const [key, name] of PARTNERS) { const o = el('option', '', name); o.value = key; sel.append(o) }
