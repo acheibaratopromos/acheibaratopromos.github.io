@@ -337,7 +337,7 @@
     <section class="block texto"><div class="head"><div><h2>Como economizar na Arno</h2></div></div>
       <p>Aqui ficam as ofertas da loja oficial Arno: os produtos com o maior desconto em relação ao preço de antes, atualizados várias vezes por dia. O link abre direto o produto no site oficial Arno, então pagamento, entrega e troca são com a própria loja.</p>
       <p>Tamanho e cor podem acabar antes do preço mudar: se o seu não aparecer, vale olhar de novo mais tarde, a vitrine muda ao longo do dia.</p>
-      <div class="links"><a href="../../cupom/arno/">Cupons Arno</a><a href="../../loja/amazon/">Amazon</a><a href="../../loja/mercadolivre/">Mercado Livre</a><a href="../../loja/shopee/">Shopee</a><a href="../../loja/nike/">Nike</a><a href="../../loja/kabum/">Kabum</a><a href="../../loja/asics/">ASICS</a><a href="../../loja/tok-stok/">Tok &amp; Stok</a><a href="../../loja/mizuno/">Mizuno</a><a href="../../loja/lauri-esporte/">Lauri Esporte</a></div></section>
+      <div class="links"><a href="../../cupom/arno/">Cupons Arno</a><a href="../../loja/amazon/">Amazon</a><a href="../../loja/mercadolivre/">Mercado Livre</a><a href="../../loja/shopee/">Shopee</a><a href="../../loja/nike/">Nike</a><a href="../../loja/kabum/">Kabum</a><a href="../../loja/asics/">ASICS</a><a href="../../loja/tok-stok/">Tok &amp; Stok</a><a href="../../loja/mizuno/">Mizuno</a><a href="../../loja/adidas/">adidas</a><a href="../../loja/lauri-esporte/">Lauri Esporte</a></div></section>
     <section class="block">
       <div class="head"><div><h2>Como funciona</h2></div></div>
       <div class="how">
@@ -351,7 +351,7 @@
 
   <footer><div class="wrap">
     <a class="logo" href="../../"><img src="../../img/logo.png" alt="" width="28" height="28" style="width:28px;height:28px"><b>Achei Barato</b></a>
-    <nav class="storeNav" id="storeNav" aria-label="Lojas"><span>Lojas:</span><a href="../../loja/amazon/">Amazon</a><a href="../../loja/mercadolivre/">Mercado Livre</a><a href="../../loja/shopee/">Shopee</a><a href="../../loja/nike/">Nike</a><a href="../../loja/kabum/">Kabum</a><a href="../../loja/asics/">ASICS</a><a href="../../loja/tok-stok/">Tok &amp; Stok</a><a href="../../loja/mizuno/">Mizuno</a><a href="../../loja/arno/">Arno</a><a href="../../loja/lauri-esporte/">Lauri Esporte</a><span>Cupons:</span><a href="../../cupom/amazon/">Cupom Amazon</a><a href="../../cupom/mercadolivre/">Cupom Mercado Livre</a><a href="../../cupom/shopee/">Cupom Shopee</a><a href="../../cupom/kabum/">Cupom Kabum</a><a href="../../cupom/mizuno/">Cupom Mizuno</a><a href="../../cupom/arno/">Cupom Arno</a></nav>
+    <nav class="storeNav" id="storeNav" aria-label="Lojas"><span>Lojas:</span><a href="../../loja/amazon/">Amazon</a><a href="../../loja/mercadolivre/">Mercado Livre</a><a href="../../loja/shopee/">Shopee</a><a href="../../loja/nike/">Nike</a><a href="../../loja/kabum/">Kabum</a><a href="../../loja/asics/">ASICS</a><a href="../../loja/tok-stok/">Tok &amp; Stok</a><a href="../../loja/mizuno/">Mizuno</a><a href="../../loja/adidas/">adidas</a><a href="../../loja/arno/">Arno</a><a href="../../loja/lauri-esporte/">Lauri Esporte</a><span>Cupons:</span><a href="../../cupom/amazon/">Cupom Amazon</a><a href="../../cupom/mercadolivre/">Cupom Mercado Livre</a><a href="../../cupom/shopee/">Cupom Shopee</a><a href="../../cupom/kabum/">Cupom Kabum</a><a href="../../cupom/mizuno/">Cupom Mizuno</a><a href="../../cupom/arno/">Cupom Arno</a></nav>
     <span>© 2026 Achei Barato · <a href="../../sobre/">Sobre nós</a> · <a href="../../cupom/">Cupons</a> · <a href="../../privacidade.html">Política de privacidade</a></span>
   </div></footer>
   <div class="toast" id="toast" role="status"></div>
@@ -610,7 +610,9 @@
   const mq = {
     x: 0, v: 0, setW: 0, moved: false, running: false, paused: false,
     start() {
-      const box = $('storeList'), track = $('mqTrack'), still = matchMedia('(prefers-reduced-motion: reduce)').matches
+      // 02/12 (Fabricio): it floats on the computer too, like on the phone. Windows with "animation effects"
+      // off reports reduced motion and the mouse resting on it stopped it: now it only slows down there.
+      const box = $('storeList'), track = $('mqTrack'), still = false
       const SPEED = 0.35 // px per frame when nobody touches it
       let down = null, last = 0, lastT = 0
       const wrap = () => { if (mq.setW) { mq.x %= mq.setW; if (mq.x > 0) mq.x -= mq.setW } }
@@ -634,7 +636,7 @@
       const tick = () => {
         if (!down) {
           if (Math.abs(mq.v) > 0.1) { mq.x += mq.v; mq.v *= 0.95 } // the throw slows down…
-          else if (!mq.paused && !still && !document.hidden) mq.x -= SPEED // …then the drift takes over
+          else if (!still && !document.hidden) mq.x -= mq.paused ? SPEED / 3 : SPEED // …then the drift takes over (slower under the mouse)
           paint()
         }
         requestAnimationFrame(tick)
@@ -647,7 +649,9 @@
   $('lista').replaceChildren(...Array.from({ length: 8 }, () => el('div', 'sk')))
 
   const getJSON = (name) => fetch(`${ROOT}${name}?${Date.now()}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
-  Promise.all([getJSON('ofertas.json'), getJSON('catalogo.json'), getJSON('cupons.json')]).then(([data, catalog, cps]) => {
+  Promise.all([getJSON('ofertas.json'), getJSON('catalogo.json'), getJSON('cupons.json'), getJSON('logos.json')]).then(([data, catalog, cps, auto]) => {
+    // Logos the bot took from Awin for stores approved later (02/12).
+    for (const k of Array.isArray(auto) ? auto : []) { LOGOS.add(k); if (!MARCAS[k]) MARCAS[k] = 'png' }
     couponFile = ((cps && cps.cupons) || []).filter((o) => LINK_OK.test(o.link || ''))
     // What went to the groups first (newest first), then the store shelves.
     const feed = ((data && data.ofertas) || []).filter((o) => LINK_OK.test(o.link || ''))
