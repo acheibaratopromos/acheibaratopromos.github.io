@@ -102,7 +102,8 @@
   html[data-loja] #ofertas { margin-top: 8px; }
   html[data-loja] main.wrap { display: flex; flex-direction: column; }
   html[data-loja] main.wrap > * { width: 100%; }
-  html[data-loja] #lojas { order: 2; }
+  html.filtrando #destaques, html.filtrando #cupons { display: none !important; }
+  #lojas { scroll-margin-top: 72px; }
   .hero h1 em { font-style: normal; background: linear-gradient(100deg, #ffae00, var(--brand) 45%, var(--hot)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .hero p.lead { font-size: 17px; color: var(--ink2); max-width: 520px; margin: 0 0 22px; }
   .hero .cta { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -311,7 +312,7 @@
 
   <main class="wrap">
     <section class="block" id="lojas" hidden>
-      <div class="head"><div><h2><span class="hi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"/></svg></span>Lojas parceiras</h2><p>Arraste para o lado e toque na loja para abrir a página dela, com todas as ofertas e cupons.</p></div></div>
+      <div class="head"><div><h2><span class="hi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"/></svg></span>Lojas parceiras</h2><p>Arraste para o lado e toque na loja para ver as ofertas e cupons dela.</p></div></div>
       <div class="marquee" id="storeList"><div class="mq-track" id="mqTrack"></div></div>
     </section>
 
@@ -568,6 +569,8 @@
     const home = document.documentElement.dataset.loja
     if (home && key !== home) { location.href = key ? `${ROOT}loja/${key}/` : ROOT; return }
     loja = key; shown = PAGE; $('loja').value = key
+    // One store chosen: the rails of every store's deals and coupons step aside, its offers come right after the strip.
+    document.documentElement.classList.toggle('filtrando', !!key)
     const u = new URL(location.href); if (home) u.searchParams.delete('loja'); else if (key) u.searchParams.set('loja', key); else u.searchParams.delete('loja'); history.replaceState(null, '', u)
     const p = PARTNERS.find((x) => x[0] === key)
     const t = $('ofertasTit'); t.textContent = p ? `Ofertas ${p[0] === 'mercadolivre' ? 'do' : 'da'} ${p[1]}` : 'Todas as ofertas'
@@ -590,8 +593,8 @@
       const ini = el('span', 'ini')
       if (LOGOS.has(key)) { const img = el('img'); img.src = `${ROOT}img/lojas/${key}.png`; img.alt = ''; img.draggable = false; ini.classList.add('logo'); ini.append(img) } else { ini.textContent = name[0]; ini.style.background = color }
       const tx = el('span'); tx.append(el('b', '', name), el('small', '', c || cc ? [c && plural(c, 'oferta'), cc && plural(cc, 'cupom').replace('cupoms', 'cupons')].filter(Boolean).join(' · ') : 'Novidades em breve'))
-      b.append(ini, tx); // 02/12 (Fabricio): the store's own page (shareable, indexed); the list filter stays in the store menu.
-      b.onclick = () => { if (mq.moved) return; location.href = `${ROOT}loja/${key}/` }
+      b.append(ini, tx); // 02/12 (Fabricio): the strip goes up to the top and the store's offers with the filters show right below it.
+      b.onclick = () => { if (mq.moved) return; setLoja(loja === key ? '' : key, false); if (loja) requestAnimationFrame(() => scrollTo({ top: $('lojas').getBoundingClientRect().top + scrollY - 72, behavior: 'smooth' })) }
       return b
     }
     for (const [key, name] of PARTNERS) { const o = el('option', '', name); o.value = key; sel.append(o) }
