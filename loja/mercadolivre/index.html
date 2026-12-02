@@ -65,6 +65,11 @@
   .hero-search input { width: 100%; height: 52px; padding: 0 16px 0 46px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); font-size: 16px; box-shadow: var(--shadow); }
   .hero-search input:focus { outline: none; border-color: var(--brand); }
   .hero-search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--dim); }
+  /* Search inside the offers section (01/12): always within what is picked ("Buscar na KaBuM!"). Same text as the top bar. */
+  .sq { position: relative; max-width: 460px; margin: 0 0 10px; }
+  .sq input { width: 100%; height: 42px; padding: 0 14px 0 40px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font-size: 15px; color: var(--ink); }
+  .sq input:focus { outline: none; border-color: var(--brand); }
+  .sq svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--dim); }
   @media (max-width: 760px) { .hero-search { display: block; } .top:not(.ss) .search { display: none; } .top:not(.ss) .wrap { justify-content: space-between; } }
   .storeNav { display: flex; flex-wrap: wrap; gap: 4px 14px; width: 100%; }
   .storeNav a { color: var(--ink2); text-decoration: none; padding: 6px 0; }
@@ -315,6 +320,7 @@
     <section class="block" id="ofertas">
       <div class="head"><div><h2 id="ofertasTit">Todas as ofertas</h2><p id="atualizado">Carregando as ofertas…</p></div></div>
       <div class="filters">
+        <div class="sq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="q3" aria-label="Buscar nestas ofertas" autocomplete="off" enterkeyhint="search"></div>
         <div class="chips" id="cats" role="toolbar" aria-label="Categorias"></div>
         <div class="row2">
           <select class="sel" id="loja" aria-label="Loja"><option value="">Todas as lojas</option></select>
@@ -535,6 +541,19 @@
     $('count').textContent = `${list.length} oferta${list.length === 1 ? '' : 's'}` + (cps.length ? ` + ${cps.length} ${cps.length === 1 ? 'cupom' : 'cupons'}` : '')
     $('more').hidden = list.length <= shown
   }
+  // The search boxes say where they search (01/12): "Buscar em 4.803 ofertas: marca, loja ou produto";
+  // with a store picked, "Buscar na KaBuM!". All three boxes are the same search.
+  function placeholders() {
+    const p = PARTNERS.find((x) => x[0] === loja)
+    const n = offersOnly().filter((o) => !loja || storeKey(o) === loja).length.toLocaleString('pt-BR')
+    const inStore = p && `Buscar ${p[0] === 'mercadolivre' ? 'no' : 'na'} ${p[1]}`
+    const full = `Buscar em ${n} ofertas: marca, loja ou produto`
+    $('q').placeholder = inStore || (innerWidth > 1100 ? full : `Buscar em ${n} ofertas`)
+    // On a phone the whole sentence doesn't fit: the big box shows the count, the section's box the hint.
+    const narrow = innerWidth < 600
+    $('q2').placeholder = inStore || (narrow ? `Buscar em ${n} ofertas` : full)
+    $('q3').placeholder = inStore ? `${inStore} (${n} ofertas)` : narrow ? 'Busque por marca, loja ou produto' : full
+  }
   function setLoja(key, scroll) {
     const home = document.documentElement.dataset.loja
     if (home && key !== home) { location.href = key ? `${ROOT}loja/${key}/` : ROOT; return }
@@ -545,7 +564,7 @@
     if (p) { const b = el('button', 'clearStore', 'todas as lojas'); b.type = 'button'; b.onclick = () => setLoja('', false); t.append(b) }
     document.querySelectorAll('.mq-item').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === key)))
     if (cat && !offersOnly().some((o) => (!key || storeKey(o) === key) && (o.cats || ['outros']).includes(cat))) cat = ''
-    renderCats(); render(); if (scroll) $('ofertas').scrollIntoView({ block: 'start' })
+    renderCats(); render(); placeholders(); if (scroll) $('ofertas').scrollIntoView({ block: 'start' })
   }
   function renderStores() {
     const offers = offersOnly(), cps = liveCoupons()
@@ -657,10 +676,9 @@
     $('atualizado').textContent = `Atualizado ${ago(Date.parse((data && data.atualizado) || Date.now()))}. Preços podem mudar: confira sempre na loja.`
     // A store page leads with that store: no rails of every store's deals and coupons above it.
     if (document.documentElement.dataset.loja) { $('destaques').hidden = true; $('cupons').hidden = true }
-    const n = offersOnly().length
-    $('q').placeholder = `Buscar em ${n} ofertas`; $('q2').placeholder = `Buscar em ${n} ofertas: tênis, air fryer…`
+    placeholders(); addEventListener('resize', placeholders)
     // ?q=air+fryer opens with the search done (links from Google's search box, shared searches).
-    const q0 = new URLSearchParams(location.search).get('q'); if (q0) $('q').value = $('q2').value = q0
+    const q0 = new URLSearchParams(location.search).get('q'); if (q0) $('q').value = $('q2').value = $('q3').value = q0
     // A refresh starts at the top (30/11: a refresh after picking a store jumped to the middle).
     const reload = (performance.getEntriesByType('navigation')[0] || {}).type === 'reload'
     renderStores(); setLoja(PARTNERS.some((p) => p[0] === loja) ? loja : '', !!loja && !reload && !document.documentElement.dataset.loja)
@@ -668,11 +686,12 @@
 
   let t
   $('q2').addEventListener('input', () => { $('q').value = $('q2').value; $('q').dispatchEvent(new Event('input')) })
-  $('q').addEventListener('input', () => { if ($('q2').value !== $('q').value) $('q2').value = $('q').value })
+  $('q3').addEventListener('input', () => { $('q').value = $('q3').value; $('q').dispatchEvent(new Event('input')) })
+  $('q').addEventListener('input', () => { if ($('q2').value !== $('q').value) $('q2').value = $('q').value; if ($('q3').value !== $('q').value) $('q3').value = $('q').value })
   // Once the big box scrolls away, the bar shows its own search (same text, the cursor moves there).
   new IntersectionObserver(([e]) => document.querySelector('.top').classList.toggle('ss', !e.isIntersecting && innerWidth <= 760), { rootMargin: '-64px 0px 0px 0px' }).observe(document.querySelector('.hero-search'))
   const follow = () => { if (document.activeElement === $('q2')) { document.querySelector('.top').classList.add('ss'); const q = $('q'); q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length) } }
-  $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = PAGE; render(); if ($('q').value.trim()) { follow(); const top = $('ofertas').getBoundingClientRect().top; if (top < -5 || top > innerHeight * 0.6) $('ofertas').scrollIntoView({ block: 'start' }) } }, 250) })
+  $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = PAGE; render(); if ($('q').value.trim() && document.activeElement !== $('q3')) { follow(); const top = $('ofertas').getBoundingClientRect().top; if (top < -5 || top > innerHeight * 0.6) $('ofertas').scrollIntoView({ block: 'start' }) } }, 250) })
   $('loja').onchange = () => setLoja($('loja').value, false)
   for (const id of ['faixa', 'desconto', 'ordem']) $(id).onchange = () => { shown = PAGE; render() }
   $('more').onclick = () => { shown += PAGE; render() }
