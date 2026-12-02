@@ -315,6 +315,7 @@
         <div class="row2">
           <select class="sel" id="loja" aria-label="Loja"><option value="">Todas as lojas</option></select>
           <select class="sel" id="faixa" aria-label="Faixa de preço"><option value="">Qualquer preço</option><option value="0-100">Até R$ 100</option><option value="100-500">R$ 100 a 500</option><option value="500-1500">R$ 500 a 1.500</option><option value="1500-">Acima de R$ 1.500</option></select>
+          <select class="sel" id="desconto" aria-label="Desconto mínimo"><option value="">Desconto</option><option value="10">10% ou mais</option><option value="20">20% ou mais</option><option value="30">30% ou mais</option><option value="40">40% ou mais</option><option value="50">50% ou mais</option><option value="60">60% ou mais</option><option value="70">70% ou mais</option><option value="80">80% ou mais</option><option value="90">90% ou mais</option></select>
           <select class="sel" id="ordem" aria-label="Ordenar"><option value="recentes">Mais recentes</option><option value="desconto">Maior desconto</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select>
           <span class="count" id="count"></span>
         </div>
@@ -500,10 +501,13 @@
   function filtered() {
     const q = fold($('q').value.trim()).split(/\s+/).filter(Boolean)
     const [min, max] = ($('faixa').value || '-').split('-').map((x) => (x ? Number(x) : null))
+    const minOff = Number($('desconto').value) || 0
     let list = offersOnly()
       .filter((o) => !cat || (o.cats || ['outros']).includes(cat))
       .filter((o) => !loja || storeKey(o) === loja)
       .filter((o) => (min === null || (o.price || 0) >= min) && (max === null || (o.price || 0) < max))
+      // Minimum discount (01/12): "30% ou mais".
+      .filter((o) => !minOff || off(o) >= minOff)
       .filter((o) => q.every((w) => fold(`${o.title} ${storeName(o)}`).includes(w)))
     const ord = $('ordem').value
     if (ord === 'desconto') list = [...list].sort((a, b) => off(b) - off(a))
@@ -657,7 +661,7 @@
   const follow = () => { if (document.activeElement === $('q2')) { document.querySelector('.top').classList.add('ss'); const q = $('q'); q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length) } }
   $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = PAGE; render(); if ($('q').value.trim()) { follow(); const top = $('ofertas').getBoundingClientRect().top; if (top < -5 || top > innerHeight * 0.6) $('ofertas').scrollIntoView({ block: 'start' }) } }, 250) })
   $('loja').onchange = () => setLoja($('loja').value, false)
-  for (const id of ['faixa', 'ordem']) $(id).onchange = () => { shown = PAGE; render() }
+  for (const id of ['faixa', 'desconto', 'ordem']) $(id).onchange = () => { shown = PAGE; render() }
   $('more').onclick = () => { shown += PAGE; render() }
   // "Ver ofertas ↓" scrolls without leaving #ofertas in the address (30/11: a refresh then jumped to the middle).
   document.querySelectorAll('[data-goto]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); $(a.dataset.goto).scrollIntoView({ block: 'start' }); $(a.dataset.goto).focus?.({ preventScroll: true }) }))
