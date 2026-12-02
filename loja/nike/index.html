@@ -400,13 +400,14 @@
     ['amazon', 'Amazon', 'var(--amazon)', 'Marketplace'], ['mercadolivre', 'Mercado Livre', 'var(--ml)', 'Marketplace'],
     ['shopee', 'Shopee', 'var(--shopee)', 'Marketplace'], ['arno', 'Arno', '#d2232a', 'Loja oficial da marca'],
     ['asics', 'ASICS', '#001e62', 'Loja oficial da marca'], ['mizuno', 'Mizuno', '#001489', 'Loja oficial da marca'],
-    ['nike', 'Nike', '#111111', 'Loja oficial da marca'],
+    ['nike', 'Nike', '#111111', 'Loja oficial da marca'], ['kabum', 'KaBuM!', '#0060b1', 'Loja oficial'],
+    ['tok-stok', 'Tok&Stok', '#009a44', 'Loja oficial da marca'], ['lauri-esporte', 'Lauri Esporte', '#f26a21', 'Loja oficial'],
   ]
   // Logos in img/lojas/{key}.png (Awin stores: the logo from the Awin profile).
   // Same colours as the coupon picture in the groups (src/channels/couponCard.ts THEMES): background, text, code.
-  const CTHEME = { amazon: ['#ff9900', '#131921', '#131921'], mercadolivre: ['#ffe600', '#2d3277', '#2d3277'], shopee: ['#ee4d2d', '#fff', '#ee4d2d'], aliexpress: ['#e62e04', '#fff', '#e62e04'], nike: ['#111', '#fff', '#111'], asics: ['#001e62', '#fff', '#001e62'], mizuno: ['#001489', '#fff', '#001489'], arno: ['#d2232a', '#fff', '#d2232a'] }
-  const MARCAS = { amazon: 'svg', mercadolivre: 'svg', shopee: 'svg', nike: 'svg', asics: 'svg', mizuno: 'svg', arno: 'png' }
-  const LOGOS = new Set(['amazon', 'mercadolivre', 'shopee', 'arno', 'asics', 'mizuno', 'nike'])
+  const CTHEME = { amazon: ['#ff9900', '#131921', '#131921'], mercadolivre: ['#ffe600', '#2d3277', '#2d3277'], shopee: ['#ee4d2d', '#fff', '#ee4d2d'], aliexpress: ['#e62e04', '#fff', '#e62e04'], nike: ['#111', '#fff', '#111'], asics: ['#001e62', '#fff', '#001e62'], mizuno: ['#001489', '#fff', '#001489'], arno: ['#d2232a', '#fff', '#d2232a'], kabum: ['#0060b1', '#fff', '#0060b1'], 'tok-stok': ['#009a44', '#fff', '#009a44'], 'lauri-esporte': ['#111', '#fff', '#f26a21'] }
+  const MARCAS = { amazon: 'svg', mercadolivre: 'svg', shopee: 'svg', nike: 'svg', asics: 'svg', mizuno: 'svg', arno: 'png', kabum: 'svg', 'tok-stok': 'png', 'lauri-esporte': 'png' }
+  const LOGOS = new Set(['amazon', 'mercadolivre', 'shopee', 'arno', 'asics', 'mizuno', 'nike', 'kabum', 'tok-stok', 'lauri-esporte'])
   const storeColor = (key) => (PARTNERS.find((p) => p[0] === key) || [])[2] || 'var(--dim)'
   let loja = document.documentElement.dataset.loja || new URLSearchParams(location.search).get('loja') || ''
   const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1800) }
