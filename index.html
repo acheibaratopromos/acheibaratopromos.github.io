@@ -301,7 +301,7 @@
 
   <main class="wrap">
     <section class="block" id="lojas" hidden>
-      <div class="head"><div><h2><span class="hi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"/></svg></span>Lojas parceiras</h2><p>Arraste para o lado e toque na loja para ver só as ofertas dela.</p></div></div>
+      <div class="head"><div><h2><span class="hi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"/></svg></span>Lojas parceiras</h2><p>Arraste para o lado e toque na loja para abrir a página dela, com todas as ofertas e cupons.</p></div></div>
       <div class="marquee" id="storeList"><div class="mq-track" id="mqTrack"></div></div>
     </section>
 
@@ -578,7 +578,8 @@
       const ini = el('span', 'ini')
       if (LOGOS.has(key)) { const img = el('img'); img.src = `${ROOT}img/lojas/${key}.png`; img.alt = ''; img.draggable = false; ini.classList.add('logo'); ini.append(img) } else { ini.textContent = name[0]; ini.style.background = color }
       const tx = el('span'); tx.append(el('b', '', name), el('small', '', c || cc ? [c && plural(c, 'oferta'), cc && plural(cc, 'cupom').replace('cupoms', 'cupons')].filter(Boolean).join(' · ') : 'Novidades em breve'))
-      b.append(ini, tx); b.onclick = () => { if (mq.moved) return; setLoja(loja === key ? '' : key, false) }
+      b.append(ini, tx); // 02/12 (Fabricio): the store's own page (shareable, indexed); the list filter stays in the store menu.
+      b.onclick = () => { if (mq.moved) return; location.href = `${ROOT}loja/${key}/` }
       return b
     }
     for (const [key, name] of PARTNERS) { const o = el('option', '', name); o.value = key; sel.append(o) }
