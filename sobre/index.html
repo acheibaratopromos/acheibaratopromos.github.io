@@ -33,6 +33,10 @@ h1 { font-size:clamp(26px, 5vw, 38px); line-height:1.15; margin:6px 0 8px; lette
 .cp .bd { padding:12px 14px 14px; display:flex; flex-direction:column; gap:8px; flex:1 } .cp ul { margin:0; padding-left:18px; color:var(--ink2); font-size:14px }
 .st { font-size:12px; font-weight:700 } .st.on { color:#0f9d58 } .st.off { color:var(--dim) } .acts { display:flex; margin-top:auto } .acts > * { flex:1; height:44px; white-space:nowrap } .tk code { cursor:pointer }
 .go { background:var(--brand); color:#fff } .links { display:flex; flex-wrap:wrap; gap:8px } .links a { height:36px; display:inline-flex; align-items:center; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:var(--surface); text-decoration:none; font-weight:600; font-size:14px }
+.storebar { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin:8px 0 6px; padding-bottom:2px } .storebar::-webkit-scrollbar { display:none }
+.storebar a { flex:none; height:34px; display:inline-flex; align-items:center; padding:0 13px; border-radius:999px; border:1px solid var(--line); background:var(--surface); text-decoration:none; font-weight:600; font-size:13px; color:var(--ink2) }
+.storebar a:hover { border-color:var(--brand) } .storebar a[aria-current] { background:var(--brand); border-color:var(--brand); color:#fff }
+@media (min-width:721px) { .storebar { flex-wrap:wrap; overflow:visible } }
 .note { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; font-size:14px; color:var(--ink2) }
 footer { border-top:1px solid var(--line); margin-top:40px; padding:22px 0 40px; font-size:13px; color:var(--dim) } footer a { margin-right:12px }
 .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:12px; font-weight:700; opacity:0; transition:opacity .2s; pointer-events:none } .toast.on { opacity:1 }
