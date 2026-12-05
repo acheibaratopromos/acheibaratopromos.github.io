@@ -765,7 +765,20 @@
   $('q3').addEventListener('input', () => { $('q').value = $('q3').value; $('q').dispatchEvent(new Event('input')) })
   $('q').addEventListener('input', () => { if ($('q2').value !== $('q').value) $('q2').value = $('q').value; if ($('q3').value !== $('q').value) $('q3').value = $('q').value })
   // Once the big box scrolls away, the bar shows its own search (same text, the cursor moves there).
-  new IntersectionObserver(([e]) => document.querySelector('.top').classList.toggle('ss', !e.isIntersecting && innerWidth <= 760), { rootMargin: '-64px 0px 0px 0px' }).observe(document.querySelector('.hero-search'))
+  // (A barra não esconde a busca dela enquanto alguém digita nela.)
+  new IntersectionObserver(([e]) => document.querySelector('.top').classList.toggle('ss', (!e.isIntersecting || document.activeElement === $('q')) && innerWidth <= 760), { rootMargin: '-64px 0px 0px 0px' }).observe(document.querySelector('.hero-search'))
+  // 05/12 (Fabricio, celular): ao digitar na caixa grande, a página descia até as ofertas e a caixa sumia, então não dava
+  // para ver o que estava digitando (o celular não deixa passar o cursor para a barra do topo depois, só no toque).
+  // Agora o toque na caixa grande já põe o cursor na busca da barra do topo, que fica sempre à vista; a caixa grande
+  // mostra o mesmo texto.
+  const toTop = (e) => {
+    if (innerWidth > 760) return
+    e.preventDefault()
+    document.querySelector('.top').classList.add('ss')
+    const q = $('q'); q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length)
+  }
+  $('q2').addEventListener('pointerdown', toTop)
+  $('q2').addEventListener('focus', (e) => { if (innerWidth <= 760) toTop(e) })
   const follow = () => { if (document.activeElement === $('q2')) { document.querySelector('.top').classList.add('ss'); const q = $('q'); q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length) } }
   $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = PAGE; render(); if ($('q').value.trim() && document.activeElement !== $('q3')) { follow(); const top = $('ofertas').getBoundingClientRect().top; if (top < -5 || top > innerHeight * 0.6) $('ofertas').scrollIntoView({ block: 'start' }) } }, 250) })
   $('loja').onchange = () => setLoja($('loja').value, false)

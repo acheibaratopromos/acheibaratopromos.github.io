@@ -354,7 +354,7 @@
           <span class="count" id="count"></span>
         </div>
       </div>
-      <div class="grid" id="lista" aria-live="polite"><article class="offer"><div class="pic"><img src="https://oppostore.vteximg.com.br/arquivos/ids/157552-400-400/10_Reno16_Specs_Violeta_256GB.png?v=639264009011600000" alt="KIT Reno16 5G 256GB + Marina Sena Mystery Box" loading="lazy" decoding="async"><div class="tag"><span class="off">-17%</span></div></div><div class="body"><div class="meta"><span class="store"><i style="background:#ff6a00"></i>OPPO</span><span>preço visto há 2 h</span></div><h3>KIT Reno16 5G 256GB + Marina Sena Mystery Box</h3><div class="price"><s>R$ 5.999,00</s><b><small>R$</small>4.999,00</b></div><div class="acts"><a class="go" href="https://www.awin1.com/cread.php?awinmid=127165&amp;awinaffid=3081767&amp;ued=https%3A%2F%2Fwww.oppo.com.br%2Fkit-marina-sena-reno16--5g-256gb-gift-box%2Fp" target="_blank" rel="nofollow sponsored noopener">Ver oferta</a></div></div></article></div>
+      <div class="grid" id="lista" aria-live="polite"><article class="offer"><div class="pic"><img src="https://oppostore.vteximg.com.br/arquivos/ids/157552-400-400/10_Reno16_Specs_Violeta_256GB.png?v=639264009011600000" alt="KIT Reno16 5G 256GB + Marina Sena Mystery Box" loading="lazy" decoding="async"><div class="tag"><span class="off">-17%</span></div></div><div class="body"><div class="meta"><span class="store"><i style="background:#ff6a00"></i>OPPO</span><span>preço visto há 16 min</span></div><h3>KIT Reno16 5G 256GB + Marina Sena Mystery Box</h3><div class="price"><s>R$ 5.999,00</s><b><small>R$</small>4.999,00</b></div><div class="acts"><a class="go" href="https://www.awin1.com/cread.php?awinmid=127165&amp;awinaffid=3081767&amp;ued=https%3A%2F%2Fwww.oppo.com.br%2Fkit-marina-sena-reno16--5g-256gb-gift-box%2Fp" target="_blank" rel="nofollow sponsored noopener">Ver oferta</a></div></div></article></div>
       <button class="btn ghost more" id="more" type="button" hidden>Ver mais ofertas</button>
     </section>
 
@@ -765,7 +765,20 @@
   $('q3').addEventListener('input', () => { $('q').value = $('q3').value; $('q').dispatchEvent(new Event('input')) })
   $('q').addEventListener('input', () => { if ($('q2').value !== $('q').value) $('q2').value = $('q').value; if ($('q3').value !== $('q').value) $('q3').value = $('q').value })
   // Once the big box scrolls away, the bar shows its own search (same text, the cursor moves there).
-  new IntersectionObserver(([e]) => document.querySelector('.top').classList.toggle('ss', !e.isIntersecting && innerWidth <= 760), { rootMargin: '-64px 0px 0px 0px' }).observe(document.querySelector('.hero-search'))
+  // (A barra não esconde a busca dela enquanto alguém digita nela.)
+  new IntersectionObserver(([e]) => document.querySelector('.top').classList.toggle('ss', (!e.isIntersecting || document.activeElement === $('q')) && innerWidth <= 760), { rootMargin: '-64px 0px 0px 0px' }).observe(document.querySelector('.hero-search'))
+  // 05/12 (Fabricio, celular): ao digitar na caixa grande, a página descia até as ofertas e a caixa sumia, então não dava
+  // para ver o que estava digitando (o celular não deixa passar o cursor para a barra do topo depois, só no toque).
+  // Agora o toque na caixa grande já põe o cursor na busca da barra do topo, que fica sempre à vista; a caixa grande
+  // mostra o mesmo texto.
+  const toTop = (e) => {
+    if (innerWidth > 760) return
+    e.preventDefault()
+    document.querySelector('.top').classList.add('ss')
+    const q = $('q'); q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length)
+  }
+  $('q2').addEventListener('pointerdown', toTop)
+  $('q2').addEventListener('focus', (e) => { if (innerWidth <= 760) toTop(e) })
   const follow = () => { if (document.activeElement === $('q2')) { document.querySelector('.top').classList.add('ss'); const q = $('q'); q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length) } }
   $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = PAGE; render(); if ($('q').value.trim() && document.activeElement !== $('q3')) { follow(); const top = $('ofertas').getBoundingClientRect().top; if (top < -5 || top > innerHeight * 0.6) $('ofertas').scrollIntoView({ block: 'start' }) } }, 250) })
   $('loja').onchange = () => setLoja($('loja').value, false)
