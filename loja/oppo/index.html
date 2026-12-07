@@ -208,7 +208,13 @@
   .low { align-self: flex-start; font: 700 11.5px var(--body); color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); border-radius: 6px; padding: 3px 7px; }
   .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--dim); }
   .store { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink2); }
-  .store i { width: 8px; height: 8px; border-radius: 50%; }
+  .store i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .store { min-width: 0; }
+  .store .sn, .meta .seen { white-space: nowrap; }
+  .store .sn { overflow: hidden; text-overflow: ellipsis; }
+  .meta .seen { flex: none; }
+  .offer .body { container-type: inline-size; }
+  @container (max-width: 250px) { .meta .pv { display: none; } }
   .offer h3 { margin: 0; font: 600 14px/1.4 var(--body); color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.8em; }
   .price { margin-top: auto; display: flex; flex-direction: column; }
   .price s { font-size: 12px; color: var(--dim); }
@@ -468,7 +474,10 @@
 
   function meta(o) {
     const m = el('div', 'meta'); const s = el('span', 'store'); const dot = el('i'); dot.style.background = storeColor(storeKey(o))
-    s.append(dot, storeName(o)); m.append(s, el('span', '', o.kind === 'cupom' ? ago(o.at) : `preço visto ${ago(o.at)}`)); return m
+    // 06/12: one line always (the narrow cards of the rails broke "Mercado / Livre" and "preço visto há 5 / h"): no wrapping,
+    // and where it doesn't fit the "preço visto" goes away, the time stays.
+    const t = el('span', 'seen'); if (o.kind !== 'cupom') t.append(el('span', 'pv', 'preço visto ')); t.append(ago(o.at))
+    s.append(dot, el('span', 'sn', storeName(o))); m.append(s, t); return m
   }
 
   function offerCard(o) {
@@ -729,12 +738,27 @@
     for (const o of feed) { const s = byT.get(fold(o.title)); if (s && s.at > o.at && s.storeName === o.storeName) Object.assign(o, { price: s.price, oldPrice: s.oldPrice, menor: s.menor, at: s.at, sent: o.at }) }
     const seenT = new Set(feed.map((o) => fold(o.title)))
     const shelves = shelvesAll.filter((o) => !seenT.has(fold(o.title)))
-    all = [...feed, ...shelves]
+    // 06/12 (Fabricio): the official stores' offers (Awin shelves) mixed into "Todas as ofertas", not only on their
+    // pages: one store after the other (each by its biggest discount), 1 after every 3 offers from the groups.
+    const byOff = (a, b) => off(b) - off(a)
+    const awinMix = mixStores(shelves.filter((o) => o.store === 'awin').sort(byOff))
+    const mixed = []
+    for (let i = 0, j = 0; i < feed.length || j < awinMix.length; ) {
+      for (let k = 0; k < 3 && i < feed.length; k++) mixed.push(feed[i++])
+      if (j < awinMix.length) mixed.push(awinMix[j++])
+    }
+    all = [...mixed, ...shelves.filter((o) => o.store !== 'awin')]
     if (!all.length) { $('lista').replaceChildren(el('p', 'empty', 'As ofertas de hoje já já aparecem aqui.')); return }
     // The last 24 hours (02/12, Fabricio: from midnight to 7h "0 ofertas hoje" looked like a dead site).
     const since = Date.now() - 24 * 3600e3
     const day = offersOnly().filter((o) => !shelf(o) && posted(o) >= since)
-    const top = [...day].filter((o) => off(o) >= 20).sort((a, b) => off(b) - off(a))
+    // 06/12: the day's biggest discounts also from the official stores' shelves (read in the last hours), at most
+    // one per store, alternating with the ones from the groups.
+    const topFeed = [...day].filter((o) => off(o) >= 20).sort(byOff)
+    const seenStore = new Set()
+    const topAwin = awinMix.filter((o) => off(o) >= 20 && !seenStore.has(storeKey(o)) && seenStore.add(storeKey(o))).sort(byOff)
+    const top = []
+    for (let i = 0; i < Math.max(topFeed.length, topAwin.length); i++) { if (topFeed[i]) top.push(topFeed[i]); if (topAwin[i]) top.push(topAwin[i]) }
     $('live').textContent = `Nova oferta ${ago(posted(all[0]))}`
     $('sToday').textContent = String(day.length)
     $('sTop').textContent = top[0] ? `-${off(top[0])}%` : '–'
