@@ -738,27 +738,14 @@
     for (const o of feed) { const s = byT.get(fold(o.title)); if (s && s.at > o.at && s.storeName === o.storeName) Object.assign(o, { price: s.price, oldPrice: s.oldPrice, menor: s.menor, at: s.at, sent: o.at }) }
     const seenT = new Set(feed.map((o) => fold(o.title)))
     const shelves = shelvesAll.filter((o) => !seenT.has(fold(o.title)))
-    // 06/12 (Fabricio): the official stores' offers (Awin shelves) mixed into "Todas as ofertas", not only on their
-    // pages: one store after the other (each by its biggest discount), 1 after every 3 offers from the groups.
-    const byOff = (a, b) => off(b) - off(a)
-    const awinMix = mixStores(shelves.filter((o) => o.store === 'awin').sort(byOff))
-    const mixed = []
-    for (let i = 0, j = 0; i < feed.length || j < awinMix.length; ) {
-      for (let k = 0; k < 3 && i < feed.length; k++) mixed.push(feed[i++])
-      if (j < awinMix.length) mixed.push(awinMix[j++])
-    }
-    all = [...mixed, ...shelves.filter((o) => o.store !== 'awin')]
+    // 06/12 (Fabricio): no quota per store here; the offers of the official stores show up as they go to the groups
+    // (src/sources/awinShelf.ts), on discount and commission like any other.
+    all = [...feed, ...shelves]
     if (!all.length) { $('lista').replaceChildren(el('p', 'empty', 'As ofertas de hoje já já aparecem aqui.')); return }
     // The last 24 hours (02/12, Fabricio: from midnight to 7h "0 ofertas hoje" looked like a dead site).
     const since = Date.now() - 24 * 3600e3
     const day = offersOnly().filter((o) => !shelf(o) && posted(o) >= since)
-    // 06/12: the day's biggest discounts also from the official stores' shelves (read in the last hours), at most
-    // one per store, alternating with the ones from the groups.
-    const topFeed = [...day].filter((o) => off(o) >= 20).sort(byOff)
-    const seenStore = new Set()
-    const topAwin = awinMix.filter((o) => off(o) >= 20 && !seenStore.has(storeKey(o)) && seenStore.add(storeKey(o))).sort(byOff)
-    const top = []
-    for (let i = 0; i < Math.max(topFeed.length, topAwin.length); i++) { if (topFeed[i]) top.push(topFeed[i]); if (topAwin[i]) top.push(topAwin[i]) }
+    const top = [...day].filter((o) => off(o) >= 20).sort((a, b) => off(b) - off(a))
     $('live').textContent = `Nova oferta ${ago(posted(all[0]))}`
     $('sToday').textContent = String(day.length)
     $('sTop').textContent = top[0] ? `-${off(top[0])}%` : '–'
