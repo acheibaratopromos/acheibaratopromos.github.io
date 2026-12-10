@@ -352,11 +352,11 @@
         <div class="sq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="q3" aria-label="Buscar nestas ofertas" autocomplete="off" enterkeyhint="search"></div>
         <div class="chips" id="cats" role="toolbar" aria-label="Categorias"></div>
         <div class="row2">
-          <select class="sel" id="loja" aria-label="Loja"><option value="">Todas as lojas</option></select>
-          <select class="sel" id="faixa" aria-label="Faixa de preço"><option value="">Qualquer preço</option><option value="0-100">Até R$ 100</option><option value="100-500">R$ 100 a 500</option><option value="500-1500">R$ 500 a 1.500</option><option value="1500-">Acima de R$ 1.500</option></select>
-          <select class="sel" id="genero" aria-label="Para quem"><option value="">Para quem</option><option value="masculino">Masculino</option><option value="feminino">Feminino</option><option value="infantil">Infantil</option></select>
-          <select class="sel" id="desconto" aria-label="Desconto mínimo"><option value="">Desconto</option><option value="10">10% ou mais</option><option value="20">20% ou mais</option><option value="30">30% ou mais</option><option value="40">40% ou mais</option><option value="50">50% ou mais</option><option value="60">60% ou mais</option><option value="70">70% ou mais</option><option value="80">80% ou mais</option><option value="90">90% ou mais</option></select>
-          <select class="sel" id="ordem" aria-label="Ordenar"><option value="recentes">Mais recentes</option><option value="desconto">Maior desconto</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select>
+          <select class="sel" id="loja" autocomplete="off" aria-label="Loja"><option value="">Todas as lojas</option></select>
+          <select class="sel" id="faixa" autocomplete="off" aria-label="Faixa de preço"><option value="">Qualquer preço</option><option value="0-100">Até R$ 100</option><option value="100-500">R$ 100 a 500</option><option value="500-1500">R$ 500 a 1.500</option><option value="1500-">Acima de R$ 1.500</option></select>
+          <select class="sel" id="genero" autocomplete="off" aria-label="Para quem"><option value="">Para quem</option><option value="masculino">Masculino</option><option value="feminino">Feminino</option><option value="infantil">Infantil</option></select>
+          <select class="sel" id="desconto" autocomplete="off" aria-label="Desconto mínimo"><option value="">Desconto</option><option value="10">10% ou mais</option><option value="20">20% ou mais</option><option value="30">30% ou mais</option><option value="40">40% ou mais</option><option value="50">50% ou mais</option><option value="60">60% ou mais</option><option value="70">70% ou mais</option><option value="80">80% ou mais</option><option value="90">90% ou mais</option></select>
+          <select class="sel" id="ordem" autocomplete="off" aria-label="Ordenar"><option value="recentes">Mais recentes</option><option value="desconto">Maior desconto</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select>
           <span class="count" id="count"></span>
         </div>
       </div>
@@ -608,9 +608,17 @@
     $('q2').placeholder = inStore || (narrow ? `Buscar em ${n} ofertas` : full)
     $('q3').placeholder = inStore ? `${inStore} (${n} ofertas)` : narrow ? 'Busque por marca, loja ou produto' : full
   }
+  // 09/12 (Fabricio): another store starts clean. "Masculino" left from a clothes store showed nothing in an
+  // electronics store and looked broken. Search, category, price, "para quem", discount and order go back.
+  function resetFilters(keepSearch) {
+    for (const id of ['faixa', 'genero', 'desconto']) $(id).value = ''
+    $('ordem').value = 'recentes'; cat = ''
+    if (!keepSearch) $('q').value = $('q2').value = $('q3').value = ''
+  }
   function setLoja(key, scroll) {
     const home = document.documentElement.dataset.loja
     if (home && key !== home) { location.href = key ? `${ROOT}loja/${key}/` : ROOT; return }
+    if (key !== loja) resetFilters()
     loja = key; shown = PAGE; $('loja').value = key
     // One store chosen: the rails of every store's deals and coupons step aside, its offers come right after the strip.
     document.documentElement.classList.toggle('filtrando', !!key)
@@ -765,6 +773,8 @@
     if (document.documentElement.dataset.loja) { $('destaques').hidden = true; $('cupons').hidden = true }
     placeholders(); addEventListener('resize', placeholders)
     // ?q=air+fryer opens with the search done (links from Google's search box, shared searches).
+    // The browser brings back the last page's choices in the selects: a page opens with no filter (09/12).
+    resetFilters()
     const q0 = new URLSearchParams(location.search).get('q'); if (q0) $('q').value = $('q2').value = $('q3').value = q0
     // A refresh starts at the top (30/11: a refresh after picking a store jumped to the middle).
     const reload = (performance.getEntriesByType('navigation')[0] || {}).type === 'reload'
