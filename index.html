@@ -703,9 +703,10 @@
   // 11/12 (Fabricio, celular): the filter bar sticks to the top while you scroll the list; changing a filter down
   // there left you at the end of a now shorter list (or the footer). Back to the start of the new list.
   function listStart(change) {
-    const f = document.querySelector('.filters'), stuck = $('lista').getBoundingClientRect().top < f.getBoundingClientRect().bottom - 1
+    // Measured BEFORE the change: with a much shorter list the browser pulls the page up at once and the bar unsticks.
+    const below = document.querySelector('.filters').getBoundingClientRect().bottom, stuck = $('lista').getBoundingClientRect().top < below - 1
     change()
-    if (stuck) scrollTo({ top: $('lista').getBoundingClientRect().top + scrollY - f.getBoundingClientRect().bottom, behavior: 'instant' })
+    if (stuck) scrollTo({ top: $('lista').getBoundingClientRect().top + scrollY - below, behavior: 'instant' })
   }
   function renderCats() {
     const offers = offersOnly().filter((o) => !loja || storeKey(o) === loja), n = (id) => offers.filter((o) => (o.cats || ['outros']).includes(id)).length
