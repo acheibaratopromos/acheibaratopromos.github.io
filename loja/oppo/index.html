@@ -368,7 +368,7 @@
           <span class="count" id="count"></span>
         </div>
       </div>
-      <div class="grid" id="lista" aria-live="polite"><article class="offer"><div class="pic"><img src="https://oppostore.vteximg.com.br/arquivos/ids/158360-400-400/1_EncoBuds3_Black_Produto.png?v=639304463857170000" alt="OPPO Enco Buds3 Fone de Ouvido Bluetooth Sem Fio" loading="lazy" decoding="async"><div class="tag"><span class="off">-25%</span></div></div><div class="body"><div class="meta"><span class="store"><i style="background:#ff6a00"></i>OPPO</span><span>preço visto há 11 min</span></div><h3>OPPO Enco Buds3 Fone de Ouvido Bluetooth Sem Fio</h3><div class="price"><s>R$ 399,00</s><b><small>R$</small>299,00</b></div><div class="acts"><a class="go" href="https://www.awin1.com/cread.php?awinmid=127165&amp;awinaffid=3081767&amp;ued=https%3A%2F%2Fwww.oppo.com.br%2Foppo-enco-buds3-branco-fone-de-ouvido-bluetooh-sem-fio-eteg1w-11007086716%2Fp" target="_blank" rel="nofollow sponsored noopener">Ver oferta</a></div></div></article><article class="offer"><div class="pic"><img src="https://oppostore.vteximg.com.br/arquivos/ids/157552-400-400/10_Reno16_Specs_Violeta_256GB.png?v=639264009011600000" alt="KIT Reno16 5G 256GB + Marina Sena Mystery Box" loading="lazy" decoding="async"><div class="tag"><span class="off">-17%</span></div></div><div class="body"><div class="meta"><span class="store"><i style="background:#ff6a00"></i>OPPO</span><span>preço visto há 11 min</span></div><h3>KIT Reno16 5G 256GB + Marina Sena Mystery Box</h3><span class="low">Menor preço em 8 dias</span><div class="price"><s>R$ 5.999,00</s><b><small>R$</small>4.999,00</b></div><div class="acts"><a class="go" href="https://www.awin1.com/cread.php?awinmid=127165&amp;awinaffid=3081767&amp;ued=https%3A%2F%2Fwww.oppo.com.br%2Fkit-marina-sena-reno16--5g-256gb-gift-box%2Fp" target="_blank" rel="nofollow sponsored noopener">Ver oferta</a></div></div></article></div>
+      <div class="grid" id="lista" aria-live="polite"><article class="offer"><div class="pic"><img src="https://oppostore.vteximg.com.br/arquivos/ids/158360-400-400/1_EncoBuds3_Black_Produto.png?v=639304463857170000" alt="OPPO Enco Buds3 Fone de Ouvido Bluetooth Sem Fio" loading="lazy" decoding="async"><div class="tag"><span class="off">-25%</span></div></div><div class="body"><div class="meta"><span class="store"><i style="background:#ff6a00"></i>OPPO</span><span>preço visto há 22 min</span></div><h3>OPPO Enco Buds3 Fone de Ouvido Bluetooth Sem Fio</h3><div class="price"><s>R$ 399,00</s><b><small>R$</small>299,00</b></div><div class="acts"><a class="go" href="https://www.awin1.com/cread.php?awinmid=127165&amp;awinaffid=3081767&amp;ued=https%3A%2F%2Fwww.oppo.com.br%2Foppo-enco-buds3-branco-fone-de-ouvido-bluetooh-sem-fio-eteg1w-11007086716%2Fp" target="_blank" rel="nofollow sponsored noopener">Ver oferta</a></div></div></article><article class="offer"><div class="pic"><img src="https://oppostore.vteximg.com.br/arquivos/ids/157552-400-400/10_Reno16_Specs_Violeta_256GB.png?v=639264009011600000" alt="KIT Reno16 5G 256GB + Marina Sena Mystery Box" loading="lazy" decoding="async"><div class="tag"><span class="off">-17%</span></div></div><div class="body"><div class="meta"><span class="store"><i style="background:#ff6a00"></i>OPPO</span><span>preço visto há 22 min</span></div><h3>KIT Reno16 5G 256GB + Marina Sena Mystery Box</h3><span class="low">Menor preço em 8 dias</span><div class="price"><s>R$ 5.999,00</s><b><small>R$</small>4.999,00</b></div><div class="acts"><a class="go" href="https://www.awin1.com/cread.php?awinmid=127165&amp;awinaffid=3081767&amp;ued=https%3A%2F%2Fwww.oppo.com.br%2Fkit-marina-sena-reno16--5g-256gb-gift-box%2Fp" target="_blank" rel="nofollow sponsored noopener">Ver oferta</a></div></div></article></div>
       <button class="btn ghost more" id="more" type="button" hidden>Ver mais ofertas</button>
     </section>
 
@@ -702,15 +702,23 @@
     // Offers already sent to the groups (stats.json, written by the bot from its history).
     getJSON('stats.json').then((s) => { if (s && s.enviadas > 0) { $('sEnviadas').textContent = '+' + s.enviadas.toLocaleString('pt-BR'); $('sEnvBox').hidden = false } })
   }
+  // 11/12 (Fabricio, celular): the filter bar sticks to the top while you scroll the list; changing a filter down
+  // there left you at the end of a now shorter list (or the footer). Back to the start of the new list.
+  function listStart(change) {
+    const f = document.querySelector('.filters'), stuck = $('lista').getBoundingClientRect().top < f.getBoundingClientRect().bottom - 1
+    change()
+    if (stuck) scrollTo({ top: $('lista').getBoundingClientRect().top + scrollY - f.getBoundingClientRect().bottom, behavior: 'instant' })
+  }
   function renderCats() {
     const offers = offersOnly().filter((o) => !loja || storeKey(o) === loja), n = (id) => offers.filter((o) => (o.cats || ['outros']).includes(id)).length
-    const box = $('cats'); box.replaceChildren()
+    const box = $('cats'), left = box.scrollLeft; box.replaceChildren()
     const chip = (id, label, count) => {
       const b = el('button', 'chip', label); b.type = 'button'; b.setAttribute('aria-pressed', String(cat === id)); b.append(el('small', '', String(count)))
-      b.onclick = () => { cat = id; shown = PAGE; renderCats(); render() }; box.append(b)
+      b.onclick = () => listStart(() => { cat = id; shown = PAGE; renderCats(); render() }); box.append(b)
     }
     chip('', 'Todas', offers.length)
     for (const [id, name] of CATS) { const c = n(id); if (c) { chip(id, name, c); box.lastChild.prepend(icon(id)) } }
+    box.scrollLeft = left // the row of categories stays where your finger left it
   }
 
   // Store rows: each drifts slowly (one left, the next right), slows under the mouse, follows a drag
@@ -849,7 +857,7 @@
   const follow = () => { if (document.activeElement === $('q2')) { document.querySelector('.top').classList.add('ss'); const q = $('q'); q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length) } }
   $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = PAGE; render(); if ($('q').value.trim() && document.activeElement !== $('q3')) { follow(); const top = $('ofertas').getBoundingClientRect().top; if (top < -5 || top > innerHeight * 0.6) $('ofertas').scrollIntoView({ block: 'start' }) } }, 250) })
   $('loja').onchange = () => setLoja($('loja').value, false)
-  for (const id of ['faixa', 'genero', 'desconto', 'ordem']) $(id).onchange = () => { shown = PAGE; render() }
+  for (const id of ['faixa', 'genero', 'desconto', 'ordem']) $(id).onchange = () => listStart(() => { shown = PAGE; render() })
   $('more').onclick = () => { shown += PAGE; render() }
   // "Ver ofertas ↓" scrolls without leaving #ofertas in the address (30/11: a refresh then jumped to the middle).
   document.querySelectorAll('[data-goto]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); $(a.dataset.goto).scrollIntoView({ block: 'start' }); $(a.dataset.goto).focus?.({ preventScroll: true }) }))

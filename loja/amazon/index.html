@@ -702,15 +702,23 @@
     // Offers already sent to the groups (stats.json, written by the bot from its history).
     getJSON('stats.json').then((s) => { if (s && s.enviadas > 0) { $('sEnviadas').textContent = '+' + s.enviadas.toLocaleString('pt-BR'); $('sEnvBox').hidden = false } })
   }
+  // 11/12 (Fabricio, celular): the filter bar sticks to the top while you scroll the list; changing a filter down
+  // there left you at the end of a now shorter list (or the footer). Back to the start of the new list.
+  function listStart(change) {
+    const f = document.querySelector('.filters'), stuck = $('lista').getBoundingClientRect().top < f.getBoundingClientRect().bottom - 1
+    change()
+    if (stuck) scrollTo({ top: $('lista').getBoundingClientRect().top + scrollY - f.getBoundingClientRect().bottom, behavior: 'instant' })
+  }
   function renderCats() {
     const offers = offersOnly().filter((o) => !loja || storeKey(o) === loja), n = (id) => offers.filter((o) => (o.cats || ['outros']).includes(id)).length
-    const box = $('cats'); box.replaceChildren()
+    const box = $('cats'), left = box.scrollLeft; box.replaceChildren()
     const chip = (id, label, count) => {
       const b = el('button', 'chip', label); b.type = 'button'; b.setAttribute('aria-pressed', String(cat === id)); b.append(el('small', '', String(count)))
-      b.onclick = () => { cat = id; shown = PAGE; renderCats(); render() }; box.append(b)
+      b.onclick = () => listStart(() => { cat = id; shown = PAGE; renderCats(); render() }); box.append(b)
     }
     chip('', 'Todas', offers.length)
     for (const [id, name] of CATS) { const c = n(id); if (c) { chip(id, name, c); box.lastChild.prepend(icon(id)) } }
+    box.scrollLeft = left // the row of categories stays where your finger left it
   }
 
   // Store rows: each drifts slowly (one left, the next right), slows under the mouse, follows a drag
@@ -849,7 +857,7 @@
   const follow = () => { if (document.activeElement === $('q2')) { document.querySelector('.top').classList.add('ss'); const q = $('q'); q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length) } }
   $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = PAGE; render(); if ($('q').value.trim() && document.activeElement !== $('q3')) { follow(); const top = $('ofertas').getBoundingClientRect().top; if (top < -5 || top > innerHeight * 0.6) $('ofertas').scrollIntoView({ block: 'start' }) } }, 250) })
   $('loja').onchange = () => setLoja($('loja').value, false)
-  for (const id of ['faixa', 'genero', 'desconto', 'ordem']) $(id).onchange = () => { shown = PAGE; render() }
+  for (const id of ['faixa', 'genero', 'desconto', 'ordem']) $(id).onchange = () => listStart(() => { shown = PAGE; render() })
   $('more').onclick = () => { shown += PAGE; render() }
   // "Ver ofertas ↓" scrolls without leaving #ofertas in the address (30/11: a refresh then jumped to the middle).
   document.querySelectorAll('[data-goto]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); $(a.dataset.goto).scrollIntoView({ block: 'start' }); $(a.dataset.goto).focus?.({ preventScroll: true }) }))
