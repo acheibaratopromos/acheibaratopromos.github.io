@@ -451,6 +451,10 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
   const LINK_OK = /^https:\/\/([a-z0-9-]+\.)*(amazon\.com\.br|mercadolivre\.com\.br|shopee\.com\.br|meli\.la|aliexpress\.com|awin1\.com)\//
   const $ = (id) => document.getElementById(id)
+  // 11/12: a store picked inside the site opens at its offers RIGHT AWAY (it used to wait 3-5 s for the data).
+  const fromInside = sessionStorage.getItem('irOfertas') === location.pathname
+  sessionStorage.removeItem('irOfertas')
+  if (fromInside) { history.scrollRestoration = 'manual'; document.documentElement.classList.add('filtrando'); $('ofertas').scrollIntoView({ block: 'start' }) }
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e }
   const fold = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
   const off = (o) => (o.oldPrice && o.price && o.oldPrice > o.price ? Math.round((1 - o.price / o.oldPrice) * 100) : 0)
@@ -837,8 +841,6 @@
     const reload = (performance.getEntriesByType('navigation')[0] || {}).type === 'reload'
     // 11/12 (Fabricio): a store chosen inside the site (footer "Lojas:", the store menu on another store's page)
     // opens that store's page AT its offers, not at the top. Google and typed links still open at the top.
-    const fromInside = sessionStorage.getItem('irOfertas') === location.pathname
-    sessionStorage.removeItem('irOfertas')
     renderStores(); setLoja(PARTNERS.some((p) => p[0] === loja) ? loja : '', !reload && ((!!loja && !document.documentElement.dataset.loja) || fromInside))
   }).catch(() => $('lista').replaceChildren(el('p', 'empty', 'Não deu para carregar as ofertas agora. Tente de novo em instantes.')))
 
