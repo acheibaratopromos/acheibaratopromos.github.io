@@ -639,9 +639,11 @@
     $('ordem').value = 'recentes'; cat = ''
     if (!keepSearch) $('q').value = $('q2').value = $('q3').value = ''
   }
+  function goingToOffers(href) { try { sessionStorage.setItem('irOfertas', new URL(href, location.href).pathname) } catch {} }
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('#storeNav a[href*="loja/"]'); if (a) goingToOffers(a.href) })
   function setLoja(key, scroll) {
     const home = document.documentElement.dataset.loja
-    if (home && key !== home) { location.href = key ? `${ROOT}loja/${key}/` : ROOT; return }
+    if (home && key !== home) { const to = key ? `${ROOT}loja/${key}/` : ROOT; goingToOffers(to); location.href = to; return }
     if (key !== loja) resetFilters()
     loja = key; shown = PAGE; $('loja').value = key
     // One store chosen: the rails of every store's deals and coupons step aside, its offers come right after the strip.
@@ -833,7 +835,11 @@
     const q0 = new URLSearchParams(location.search).get('q'); if (q0) $('q').value = $('q2').value = $('q3').value = q0
     // A refresh starts at the top (30/11: a refresh after picking a store jumped to the middle).
     const reload = (performance.getEntriesByType('navigation')[0] || {}).type === 'reload'
-    renderStores(); setLoja(PARTNERS.some((p) => p[0] === loja) ? loja : '', !!loja && !reload && !document.documentElement.dataset.loja)
+    // 11/12 (Fabricio): a store chosen inside the site (footer "Lojas:", the store menu on another store's page)
+    // opens that store's page AT its offers, not at the top. Google and typed links still open at the top.
+    const fromInside = sessionStorage.getItem('irOfertas') === location.pathname
+    sessionStorage.removeItem('irOfertas')
+    renderStores(); setLoja(PARTNERS.some((p) => p[0] === loja) ? loja : '', !reload && ((!!loja && !document.documentElement.dataset.loja) || fromInside))
   }).catch(() => $('lista').replaceChildren(el('p', 'empty', 'Não deu para carregar as ofertas agora. Tente de novo em instantes.')))
 
   let t
