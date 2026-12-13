@@ -478,13 +478,23 @@
   const TAM_CATS = ['calcados', 'moda', 'esporte', 'infantil']
   // The type named first in the title wins ("Espelho Decorativo … Mesa" is decoration), and only near the start
   // (the product's name comes first; "Suporte de Mesa para Monitor" is not a table).
+  // Type of a product: from its name; else the store's own category ("Adaptadores") against the same list;
+  // else that category itself ("s:adaptador"), shown as its own button when enough products share it.
+  const subKey = (o) => o.sub ? 's:' + fold(o.sub).replace(/(es|s)$/, '') : ''
   const tipoOf = (o) => {
-    const list = TIPOS[cat]; if (!list) return ''
+    const list = TIPOS[cat] || []
     const t = fold(o.title).replace(/\b(de|na|no|para|p\/) (mesa|cadeira|parede|cama)\b/g, ' ')
     let best = '', at = 36
     for (const [id, , re] of list) { const m = re.exec(t); if (m && m.index < at) { at = m.index; best = id } }
-    return best
+    if (best || !o.sub) return best
+    const u = fold(o.sub)
+    // "Peças para geladeira" is not a fridge: parts and refills keep the store's own name.
+    if (!/^(peca|refi|filtr|acessor|capa|suporte|reposic)/.test(u)) for (const [id, , re] of list) if (re.test(u)) return id
+    return subKey(o)
   }
+  // "Outros" chip: products of the category outside the visible types, so the row adds up to the category total.
+  let tiposVis = new Set()
+  const tipoOk = (o) => !tipo || (tipo === '_outros' ? !tiposVis.has(tipoOf(o)) : tipoOf(o) === tipo)
   const PAGE = 24
   // Store pages (loja/asics/) are this same file one level down: paths start at ROOT.
   const ROOT = document.documentElement.dataset.root || ''
@@ -643,7 +653,7 @@
     const gen = $('genero').value
     let list = offersOnly()
       .filter((o) => !cat || (o.cats || ['outros']).includes(cat))
-      .filter((o) => !tipo || tipoOf(o) === tipo)
+      .filter(tipoOk)
       .filter((o) => !tam || (o.sizes || []).includes(tam))
       .filter((o) => !loja || storeKey(o) === loja)
       .filter((o) => (min === null || (o.price || 0) >= min) && (max === null || (o.price || 0) < max))
@@ -774,7 +784,7 @@
   // 13/12: "Tipo" and "Tamanho" rows for the chosen category (a button only with 3+ offers; the row only with 2+ buttons).
   function renderSubs() {
     const base = offersOnly().filter((o) => (!loja || storeKey(o) === loja) && cat && (o.cats || ['outros']).includes(cat))
-    const row = (boxId, label, items, cur, set) => {
+    const row = (boxId, label, items, cur, set, total) => {
       const box = $(boxId), left = box.scrollLeft; box.replaceChildren()
       const shownItems = items.filter(([, , n]) => n >= 3)
       box.hidden = shownItems.length < 2 && !cur
@@ -784,18 +794,26 @@
         const b = el('button', 'chip', text); b.type = 'button'; b.setAttribute('aria-pressed', String(cur === id)); if (n !== undefined) b.append(el('small', '', String(n)))
         b.onclick = () => listStart(() => { set(cur === id ? '' : id); shown = PAGE; renderSubs(); render() }); box.append(b)
       }
-      chip('', 'Todos')
+      chip('', 'Todos', total)
       for (const [id, text, n] of shownItems) chip(id, text, n)
       box.scrollLeft = left
     }
-    const tipos = (TIPOS[cat] || []).map(([id, name]) => [id, name, base.filter((o) => tipoOf(o) === id).length])
-    row('tipos', 'Tipo', tipos, tipo, (v) => (tipo = v))
-    const sized = TAM_CATS.includes(cat) ? base.filter((o) => !tipo || tipoOf(o) === tipo) : []
+    const byTipo = new Map(), label = new Map()
+    for (const o of base) { const k = tipoOf(o); byTipo.set(k, (byTipo.get(k) || 0) + 1); if (k.startsWith('s:') && !label.has(k)) label.set(k, o.sub) }
+    const tipos = (TIPOS[cat] || []).map(([id, name]) => [id, name, byTipo.get(id) || 0])
+    // The store categories with the most products (at least 5), up to 10 buttons.
+    const dyn = [...byTipo].filter(([k, n]) => k.startsWith('s:') && n >= 5).sort((a, b) => b[1] - a[1]).slice(0, 10)
+    for (const [k, n] of dyn) tipos.push([k, label.get(k), n])
+    const shownT = tipos.filter(([, , n]) => n >= 3)
+    tiposVis = new Set(shownT.map(([id]) => id))
+    if (shownT.length >= 2) tipos.push(['_outros', 'Outros', base.length - shownT.reduce((a, [, , n]) => a + n, 0)])
+    row('tipos', 'Tipo', tipos, tipo, (v) => (tipo = v), base.length)
+    const sized = TAM_CATS.includes(cat) ? base.filter(tipoOk) : []
     const count = new Map()
     for (const o of sized) for (const z of o.sizes || []) count.set(z, (count.get(z) || 0) + 1)
     const L = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG', 'EG', 'EGG', 'G1', 'G2', 'G3', 'G4']
     const order = (a, b) => { const na = parseInt(a, 10), nb = parseInt(b, 10); return !isNaN(na) || !isNaN(nb) ? (isNaN(na) ? 999 : na) - (isNaN(nb) ? 999 : nb) : L.indexOf(a) - L.indexOf(b) }
-    row('tams', 'Tamanho', [...count].sort((a, b) => order(a[0], b[0])).map(([z, n]) => [z, z, n]), tam, (v) => (tam = v))
+    row('tams', 'Tamanho', [...count].sort((a, b) => order(a[0], b[0])).map(([z, n]) => [z, z, n]), tam, (v) => (tam = v), sized.length)
   }
 
   // Store rows: each drifts slowly (one left, the next right), slows under the mouse, follows a drag
