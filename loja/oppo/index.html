@@ -380,7 +380,7 @@
           <span class="count" id="count"></span>
         </div>
       </div>
-      <div class="grid" id="lista" aria-live="polite"><article class="offer"><div class="pic"><img src="https://oppostore.vteximg.com.br/arquivos/ids/158360-400-400/1_EncoBuds3_Black_Produto.png?v=639304463857170000" alt="OPPO Enco Buds3 Fone de Ouvido Bluetooth Sem Fio" loading="lazy" decoding="async"><div class="tag"><span class="off">-25%</span></div></div><div class="body"><div class="meta"><span class="store"><i style="background:#ff6a00"></i>OPPO</span><span>preço visto há 2 h</span></div><h3>OPPO Enco Buds3 Fone de Ouvido Bluetooth Sem Fio</h3><div class="price"><s>R$ 399,00</s><b><small>R$</small>299,00</b></div><div class="acts"><a class="go" href="https://www.awin1.com/cread.php?awinmid=127165&amp;awinaffid=3081767&amp;ued=https%3A%2F%2Fwww.oppo.com.br%2Foppo-enco-buds3-branco-fone-de-ouvido-bluetooh-sem-fio-eteg1w-11007086716%2Fp" target="_blank" rel="nofollow sponsored noopener">Ver oferta</a></div></div></article><article class="offer"><div class="pic"><img src="https://oppostore.vteximg.com.br/arquivos/ids/157552-400-400/10_Reno16_Specs_Violeta_256GB.png?v=639264009011600000" alt="KIT Reno16 5G 256GB + Marina Sena Mystery Box" loading="lazy" decoding="async"><div class="tag"><span class="off">-17%</span></div></div><div class="body"><div class="meta"><span class="store"><i style="background:#ff6a00"></i>OPPO</span><span>preço visto há 2 h</span></div><h3>KIT Reno16 5G 256GB + Marina Sena Mystery Box</h3><span class="low">Menor preço em 10 dias</span><div class="price"><s>R$ 5.999,00</s><b><small>R$</small>4.999,00</b></div><div class="acts"><a class="go" href="https://www.awin1.com/cread.php?awinmid=127165&amp;awinaffid=3081767&amp;ued=https%3A%2F%2Fwww.oppo.com.br%2Fkit-marina-sena-reno16--5g-256gb-gift-box%2Fp" target="_blank" rel="nofollow sponsored noopener">Ver oferta</a></div></div></article></div>
+      <div class="grid" id="lista" aria-live="polite"><article class="offer"><div class="pic"><img src="https://oppostore.vteximg.com.br/arquivos/ids/158360-400-400/1_EncoBuds3_Black_Produto.png?v=639304463857170000" alt="OPPO Enco Buds3 Fone de Ouvido Bluetooth Sem Fio" loading="lazy" decoding="async"><div class="tag"><span class="off">-25%</span></div></div><div class="body"><div class="meta"><span class="store"><i style="background:#ff6a00"></i>OPPO</span><span>preço visto há 16 min</span></div><h3>OPPO Enco Buds3 Fone de Ouvido Bluetooth Sem Fio</h3><div class="price"><s>R$ 399,00</s><b><small>R$</small>299,00</b></div><div class="acts"><a class="go" href="https://www.awin1.com/cread.php?awinmid=127165&amp;awinaffid=3081767&amp;ued=https%3A%2F%2Fwww.oppo.com.br%2Foppo-enco-buds3-branco-fone-de-ouvido-bluetooh-sem-fio-eteg1w-11007086716%2Fp" target="_blank" rel="nofollow sponsored noopener">Ver oferta</a></div></div></article><article class="offer"><div class="pic"><img src="https://oppostore.vteximg.com.br/arquivos/ids/157552-400-400/10_Reno16_Specs_Violeta_256GB.png?v=639264009011600000" alt="KIT Reno16 5G 256GB + Marina Sena Mystery Box" loading="lazy" decoding="async"><div class="tag"><span class="off">-17%</span></div></div><div class="body"><div class="meta"><span class="store"><i style="background:#ff6a00"></i>OPPO</span><span>preço visto há 16 min</span></div><h3>KIT Reno16 5G 256GB + Marina Sena Mystery Box</h3><span class="low">Menor preço em 10 dias</span><div class="price"><s>R$ 5.999,00</s><b><small>R$</small>4.999,00</b></div><div class="acts"><a class="go" href="https://www.awin1.com/cread.php?awinmid=127165&amp;awinaffid=3081767&amp;ued=https%3A%2F%2Fwww.oppo.com.br%2Fkit-marina-sena-reno16--5g-256gb-gift-box%2Fp" target="_blank" rel="nofollow sponsored noopener">Ver oferta</a></div></div></article></div>
       <button class="btn ghost more" id="more" type="button" hidden>Ver mais ofertas</button>
     </section>
 
@@ -480,7 +480,8 @@
   // (the product's name comes first; "Suporte de Mesa para Monitor" is not a table).
   // Type of a product: from its name; else the store's own category ("Adaptadores") against the same list;
   // else that category itself ("s:adaptador"), shown as its own button when enough products share it.
-  const subKey = (o) => o.sub ? 's:' + fold(o.sub).replace(/(es|s)$/, '') : ''
+  // Grouped by the first word ("Camas", "Cama alta", "Camas infantis" → one button).
+  const subKey = (o) => { const w = fold(o.sub || '').split(/[^a-z0-9]+/).find((x) => x.length > 2); return w ? 's:' + w.replace(/(es|s)$/, '') : '' }
   const tipoOf = (o) => {
     const list = TIPOS[cat] || []
     const t = fold(o.title).replace(/\b(de|na|no|para|p\/) (mesa|cadeira|parede|cama)\b/g, ' ')
@@ -799,11 +800,11 @@
       box.scrollLeft = left
     }
     const byTipo = new Map(), label = new Map()
-    for (const o of base) { const k = tipoOf(o); byTipo.set(k, (byTipo.get(k) || 0) + 1); if (k.startsWith('s:') && !label.has(k)) label.set(k, o.sub) }
+    for (const o of base) { const k = tipoOf(o); byTipo.set(k, (byTipo.get(k) || 0) + 1); if (k.startsWith('s:') && (!label.has(k) || o.sub.length < label.get(k).length)) label.set(k, o.sub) }
     const tipos = (TIPOS[cat] || []).map(([id, name]) => [id, name, byTipo.get(id) || 0])
-    // The store categories with the most products (at least 5), up to 10 buttons.
-    const dyn = [...byTipo].filter(([k, n]) => k.startsWith('s:') && n >= 5).sort((a, b) => b[1] - a[1]).slice(0, 10)
-    for (const [k, n] of dyn) tipos.push([k, label.get(k), n])
+    // The store categories with the most products (at least 8 and 1.5% of the category), up to 8 buttons.
+    const dyn = [...byTipo].filter(([k, n]) => k.startsWith('s:') && n >= Math.max(8, base.length * 0.015)).sort((a, b) => b[1] - a[1]).slice(0, 8)
+    for (const [k, n] of dyn) { const t = label.get(k); tipos.push([k, t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t, n]) }
     const shownT = tipos.filter(([, , n]) => n >= 3)
     tiposVis = new Set(shownT.map(([id]) => id))
     if (shownT.length >= 2) tipos.push(['_outros', 'Outros', base.length - shownT.reduce((a, [, , n]) => a + n, 0)])
