@@ -307,15 +307,26 @@
     footer a { display: inline-block; padding: 12px 0; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
-  /* 28/12 (Fabricio, celular): "esse cabecalho ta ocupando meia tela": filters in one sliding row; 16px fields so the iPhone doesn't zoom in on tap. */
+  /* 28-31/12 (Fabricio, celular): the filters took half the screen, and a sliding row hid that there were more:
+     the store plus one "Adicionar filtro" button that opens a sheet. 16px fields so the iPhone doesn't zoom in on tap. */
+  .chips[hidden] { display: none; }
+  .fbtn, .fhead, .fdone, .ff > span { display: none; } .fbox, .ff { display: contents; }
   @media (max-width: 760px) {
-    .sq { max-width: none; margin-bottom: 8px; } .search input, .sq input, .lojaBusca { font-size: 16px; }
+    .search input, .lojaBusca { font-size: 16px; } .filters .sq { display: none; }
     .filters .chip { height: 38px; } .filters .chips.sub .chip { height: 34px; }
-    .row2 { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-top: 8px; padding-right: 24px; mask-image: linear-gradient(90deg, #000 92%, transparent); }
-    .row2::-webkit-scrollbar { display: none; }
-    .filters .sel { flex: none; height: 38px; font-size: 16px; padding: 0 26px 0 10px; max-width: 170px; }
-    .row2 .count { display: none; }
-    html[data-loja] #loja { order: 9; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; } .row2 .count { display: none; }
+    .filters .sel, .fbtn { height: 42px; font-size: 16px; min-width: 0; width: 100%; }
+    .fbtn { display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px; border: 1px solid var(--brand); background: transparent; color: var(--brand-ink); font-weight: 700; white-space: nowrap; font-size: 15px; }
+    .fbtn.on { background: var(--brand); color: #fff; }
+    .filters.fopen { z-index: 60; }
+    .fbox { display: none; }
+    .fopen .fbox { display: grid; gap: 14px; position: fixed; left: 0; right: 0; bottom: 0; max-height: 85vh; overflow-y: auto; overscroll-behavior: contain; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); background: var(--surface); border-radius: 18px 18px 0 0; box-shadow: 0 0 0 200vmax rgba(0,0,0,.6); }
+    .fhead { display: flex; justify-content: space-between; align-items: center; font: 800 19px var(--head); }
+    .fhead button { border: 0; background: none; color: var(--brand-ink); font: 600 15px var(--body); text-decoration: underline; padding: 10px 0 10px 16px; }
+    .ff { display: grid; gap: 6px; } .ff > span { display: block; font-size: 13px; font-weight: 600; color: var(--ink2); }
+    .fopen .fbox .sel { height: 48px; background-color: var(--bg); color: var(--ink); font-weight: 500; border-color: var(--line); }
+    .fopen .fbox #desconto { background-color: var(--bg); color: var(--ink); font-weight: 500; border-color: var(--line); }
+    .fdone { display: block; height: 50px; border: 0; border-radius: 12px; background: var(--brand); color: #fff; font-weight: 800; font-size: 16px; }
   }
 </style>
 </head>
@@ -400,10 +411,15 @@
         <div class="chips sub" id="tams" role="toolbar" aria-label="Tamanho" hidden></div>
         <div class="row2">
           <select class="sel" id="loja" autocomplete="off" aria-label="Loja"><option value="">Todas as lojas</option></select>
-          <select class="sel" id="faixa" autocomplete="off" aria-label="Faixa de preço"><option value="">Qualquer preço</option><option value="0-100">Até R$ 100</option><option value="100-500">R$ 100 a 500</option><option value="500-1500">R$ 500 a 1.500</option><option value="1500-">Acima de R$ 1.500</option></select>
-          <select class="sel" id="genero" autocomplete="off" aria-label="Para quem"><option value="">Para quem</option><option value="masculino">Masculino</option><option value="feminino">Feminino</option><option value="infantil">Infantil</option></select>
-          <select class="sel" id="desconto" autocomplete="off" aria-label="Desconto mínimo"><option value="">Desconto</option><option value="10">10% ou mais</option><option value="20">20% ou mais</option><option value="30">30% ou mais</option><option value="40">40% ou mais</option><option value="50">50% ou mais</option><option value="60">60% ou mais</option><option value="70">70% ou mais</option><option value="80">80% ou mais</option><option value="90">90% ou mais</option></select>
-          <select class="sel" id="ordem" autocomplete="off" aria-label="Ordenar"><option value="recentes">Mais recentes</option><option value="desconto">Maior desconto</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select>
+          <button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fbox">+ Adicionar filtro</button>
+          <div class="fbox" id="fbox">
+          <div class="fhead"><span>Filtros</span><button type="button" id="fclear">Limpar</button></div>
+          <label class="ff"><span>Preço</span><select class="sel" id="faixa" autocomplete="off" aria-label="Faixa de preço"><option value="">Qualquer preço</option><option value="0-100">Até R$ 100</option><option value="100-500">R$ 100 a 500</option><option value="500-1500">R$ 500 a 1.500</option><option value="1500-">Acima de R$ 1.500</option></select></label>
+          <label class="ff"><span>Para quem</span><select class="sel" id="genero" autocomplete="off" aria-label="Para quem"><option value="">Para quem</option><option value="masculino">Masculino</option><option value="feminino">Feminino</option><option value="infantil">Infantil</option></select></label>
+          <label class="ff"><span>Desconto mínimo</span><select class="sel" id="desconto" autocomplete="off" aria-label="Desconto mínimo"><option value="">Desconto</option><option value="10">10% ou mais</option><option value="20">20% ou mais</option><option value="30">30% ou mais</option><option value="40">40% ou mais</option><option value="50">50% ou mais</option><option value="60">60% ou mais</option><option value="70">70% ou mais</option><option value="80">80% ou mais</option><option value="90">90% ou mais</option></select></label>
+          <label class="ff"><span>Ordenar por</span><select class="sel" id="ordem" autocomplete="off" aria-label="Ordenar"><option value="recentes">Mais recentes</option><option value="desconto">Maior desconto</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></label>
+          <button type="button" class="fdone" id="fdone">Ver ofertas</button>
+          </div>
           <span class="count" id="count"></span>
         </div>
       </div>
@@ -714,6 +730,9 @@
       d.append(el('p', '', `Hoje não achamos promoção da ${visit[1]}. Quando aparecer, ela entra aqui.`), a); box.append(d)
     } else if (!list.length && !cps.length) box.append(el('p', 'empty', blank ? `Nenhuma promoção ${((PARTNERS.find((p) => p[0] === loja) || [])[1]) ? 'da ' + PARTNERS.find((p) => p[0] === loja)[1] : 'desta loja'} hoje. Quando aparecer, ela entra aqui e nos grupos.` : 'Nenhuma oferta com esses filtros agora. Tente outra busca ou categoria.'))
     $('count').textContent = `${list.length} oferta${list.length === 1 ? '' : 's'}` + (cps.length ? ` + ${cps.length} ${cps.length === 1 ? 'cupom' : 'cupons'}` : '')
+    const nf = ['faixa', 'genero', 'desconto'].filter((id) => $(id).value).length + ($('ordem').value !== 'recentes' ? 1 : 0)
+    $('fbtn').textContent = nf ? `Filtros (${nf})` : '+ Adicionar filtro'; $('fbtn').classList.toggle('on', nf > 0)
+    $('fdone').textContent = list.length ? `Ver ${list.length.toLocaleString('pt-BR')} oferta${list.length === 1 ? '' : 's'}` : 'Nenhuma oferta com esses filtros'
     $('more').hidden = list.length <= shown
   }
   // The search boxes say where they search (01/12): "Buscar em 4.803 ofertas: marca, loja ou produto";
@@ -1027,6 +1046,13 @@
   const follow = () => { if (document.activeElement === $('q2')) { document.querySelector('.top').classList.add('ss'); const q = $('q'); q.focus({ preventScroll: true }); q.setSelectionRange(q.value.length, q.value.length) } }
   $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = PAGE; render(); if ($('q').value.trim() && document.activeElement !== $('q3')) { follow(); const top = $('ofertas').getBoundingClientRect().top; if (top < -5 || top > innerHeight * 0.6) $('ofertas').scrollIntoView({ block: 'start' }) } }, 250) })
   $('loja').onchange = () => setLoja($('loja').value, false)
+  const fopen = (v) => { document.querySelector('.filters').classList.toggle('fopen', v); $('fbtn').setAttribute('aria-expanded', String(v)); if (!v) $('fbtn').focus({ preventScroll: true }) }
+  $('fbtn').onclick = (e) => { e.stopPropagation(); fopen(true) }
+  $('fdone').onclick = () => fopen(false)
+  $('fclear').onclick = () => { for (const id of ['faixa', 'genero', 'desconto']) $(id).value = ''; $('ordem').value = 'recentes'; listStart(() => { shown = PAGE; render() }) }
+  const isOpen = () => $('fbtn').getAttribute('aria-expanded') === 'true'
+  document.addEventListener('click', (e) => { if (isOpen() && !$('fbox').contains(e.target)) { e.preventDefault(); e.stopPropagation(); fopen(false) } }, true)
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) fopen(false) })
   for (const id of ['faixa', 'genero', 'desconto', 'ordem']) $(id).onchange = () => listStart(() => { shown = PAGE; render() })
   $('more').onclick = () => { shown += PAGE; render() }
   // "Ver ofertas ↓" scrolls without leaving #ofertas in the address (30/11: a refresh then jumped to the middle).
